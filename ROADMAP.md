@@ -1,61 +1,72 @@
 # Roadmap
 
-## Context and goal
+## Product direction
 
-Бизнес Мэтч is a free monthly community meeting for entrepreneurs, specialists and experts in Minsk. The website is the hub linked from announcements, partner channels and event listings. Its main goals are to make the club easier to find, explain how it works and help interested people register or contact the team.
+Бизнес Мэтч brings entrepreneurs, specialists and practitioners together in Minsk to find ways to help one another and build joint projects. The landing page's main action is «Оставить заявку на ближайшую встречу»; organizers contact applicants, so an application is not automatic acceptance. The opening question is «Как я могу помочь тебе зарабатывать больше?». The closing line is «От действий к совместным результатам!».
 
-Attendance target: 18–20 participants per meeting, later up to 30. The club does not promise income or a ready-made business.
+The desired participant mix is 10–15 self-employed people, sole proprietors or employed specialists; 5–7 small-business owners; 5–7 medium-business owners; and 2–5 large-business owners. This is a long-term planning target, not a selection rule. Today's mix, mostly specialists, sole proprietors and employed people, is acceptable.
+
+The public site must not state whether participation is free or paid. Do not invent testimonials, participant profiles, dates or results. The site does not include articles, a project calculator, an admin panel, a custom application form or file upload in this MVP.
 
 ## Current state
 
-The Astro static site and a complete landing page are built. The production page has its own implementation; `/hero-a` and `/hero-b` remain separate, noindex design previews. A preview can be deployed for review, but public launch still needs confirmed meeting details, active contacts, approved photos, a permanent domain, an editor workflow and approved legal copy.
+The Astro site remains static. The landing page has been reshaped around the meeting's decisions: a restrained first screen, separate explanation and methodology sections, a reserved team-video showcase and an optional testimonials section. Content is kept in `src/content/site.json`; two empty video cards show the intended pattern without pretending to be real recordings. Unconfirmed project counts were removed from the page. The application button becomes active only when both the team-approved HTTPS form URL and approved privacy-notice link are set; with the current empty fields it stays unavailable.
 
-## Milestone 1 — Reviewable landing page
+`/privacy` is still a draft and must not be presented as the final policy. The working tree includes the user-provided `transcript.md`; keep it until the team has reviewed the project rules and roadmap. Do not remove it automatically.
 
-- [x] Astro static build; all content is in `src/content/site.json`.
-- [x] Mobile-first Russian landing page: club, audience, three rounds, first-season results, benefits, values, disclaimer, FAQ and contact/registration areas.
-- [x] Two first-screen visual concepts at `/hero-a` and `/hero-b`.
-- [x] Semantic HTML, page metadata, Open Graph/Twitter metadata, Organization and FAQPage JSON-LD; conditional Event JSON-LD.
-- [x] `robots.txt` blocks indexing during review; `llms.txt` contains concise factual information.
-- [x] Install scripts disabled for npm dependencies; package versions pinned; production build and dependency audit checked.
-- [ ] Get client/manager feedback on the calm visual and confirm whether it should be the production direction.
-- [ ] Request real photos and explicit permission for publication.
-- [ ] Confirm accurate first-season number wording; do not publish the ambiguous “85 participants” yet.
+## Stage 1 — Finish the prototype (about 1–2 hours)
 
-## Milestone 2 — Publish v1
+- [x] Record the product decisions in `AGENTS.md` and this roadmap.
+- [x] Reshape the home page: approved main question, restrained navy-and-gold style, explanation, people, audience, method, values and a final application section.
+- [x] Keep testimonials optional and hide the block while it has no approved stories.
+- [x] Reserve two team-video cards without invented people or third-party embeds.
+- [x] Remove price/free claims and unverified project statistics from public copy.
+- [x] Keep meeting, contacts, copy, video slots and testimonials in content data, separate from layout.
+- [x] Run the production build and content/type checks; no errors, warnings or hints. The latest build generated four static routes.
+- [ ] Review the landing page on a phone-sized and desktop viewport.
+- [ ] Ask the team to review wording and visual direction before public launch.
 
-- [ ] Agree the official name and whether the relationship to X10 should be mentioned (current default: do not mention X10 on the website).
-- [ ] Add the next meeting’s confirmed date, time, place and registration link to `src/content/site.json`.
-- [ ] Add the team’s Telegram link and decide whether a phone number should be public.
-- [ ] Determine the personal-data operator; have the privacy policy and external-form consent reviewed by a Belarusian lawyer. The current `/privacy` page is explicitly a draft, not an approved policy.
-- [ ] Choose and buy the permanent domain; select static hosting and confirm who owns the accounts.
-- [ ] Decide how a non-technical teammate will update monthly content. Astro is approved; a CMS/editor has not been chosen or installed. Test the update workflow with the actual future editor before promising hand-off.
-- [ ] Add approved photos; prepare final Open Graph preview image and favicon from brand source files.
-- [ ] Set launch `robots.txt`, canonical domain, sitemap and hosting security headers. Enable analytics only after the team chooses a privacy-appropriate counter and confirms any legal notice requirements.
-- [ ] Verify the deployed page on phone and desktop, links, structured data and registration tracking.
+Risk: low for static copy and layout changes; medium for publication because the dates, contacts, application form and legal materials are not yet confirmed.
 
-## Milestone 3 — Distribution and hand-off
+## Stage 2 — Public MVP launch (before publishing)
 
-- [ ] Add UTM-tagged links to partner Telegram channels and Minsk event listings.
-- [ ] Agree how registration source will be recorded in the existing form (for example, a source field or separate links); do not assume form prefill behavior without testing it.
-- [ ] Document a simple monthly content update process and train two or three team members.
-- [ ] Review attendance and registrations after each meeting and adjust the page based on evidence.
+- [ ] Confirm the next meeting's date, time, venue and current application form URL. Put only verified values in `src/content/site.json`.
+- [ ] Confirm which team contact, if any, should be public. Do not publish a personal phone number without permission.
+- [ ] Identify the personal-data operator. Have the privacy notice and form consent reviewed by a Belarusian lawyer. Keep application-data consent separate from permission to publish photos/videos; never treat a button click as either consent.
+- [ ] Confirm the external form owner, access roles, MFA, storage location and retention. The website must not proxy, log or store application data.
+- [ ] Choose the domain and static host, with named account owners and MFA.
+- [ ] Configure HTTPS and host-level security headers, including a content policy, frame restrictions and content-type protection. Check the current CSP against the built site and any approved embeds.
+- [ ] Replace the draft privacy route only after legal approval; add a clear link near the external form.
+- [ ] Check the host's public indexing settings. Keep `robots.txt` closed during review and enable indexing only after the launch checklist is complete.
+- [ ] Check mobile and desktop layout, keyboard access, external links, metadata and meeting details on the deployed preview.
 
-## Later (not planned now)
+Risk: medium. Most work is configuration, but the form provider, privacy/legal setup and domain/hosting accounts determine the real exposure and resilience. The CTA itself is not a site access credential; the form, hosting and domain accounts need protection.
 
-Own registration form, CRM, admin panel, member accounts, resident directory, project catalog and Telegram bot. Revisit only after the landing page and distribution show a real need.
+## Stage 3 — Add approved photos, videos and reviews
 
-## Open decisions
+- [ ] Collect written permissions that cover the intended use and publication channels. Give people a practical way to opt out of photography/video at meetings; do not make public-image consent a condition for submitting an application.
+- [ ] Select real meeting photos and team recordings. Start with two short team videos; each person can explain their role and what the club has given them, once the team agrees the prompts and review process.
+- [ ] Store optimized public copies in `public/media/`, reference them through `gallery.images` and `videoShowcase.slots` in `src/content/site.json`, and keep original/private files outside the public repository. Add WebVTT captions for video and meaningful alternative text for photos.
+- [ ] Add only approved reviews to the optional `testimonials` data; otherwise keep that section hidden.
+- [ ] Revisit the two-card presentation after the real clips exist. Prefer native video controls or a privacy-reviewed, consent-aware hosting service; do not add autoplay audio or an unapproved third-party player.
 
-- [ ] Domain: name, zone, payer and account owner.
-- [ ] Hosting provider and account owner.
-- [ ] Production visual direction: the project author prefers the calmer concept; the manager/team has not approved it yet.
-- [ ] Future content editor: person, comfort with GitHub, and whether a git CMS or hosted visual builder is suitable.
-- [ ] Confirm exact public name and whether X10 is mentioned.
-- [ ] Confirm the main question wording with the team: “Чем я могу помочь…” or “Как я могу помочь…”.
-- [ ] Verify first-season “85” as unique participants or total visits; omit it until confirmed.
-- [ ] Confirm next meeting’s date/time/place and current registration link.
-- [ ] Confirm Telegram contact and whether to publish a phone number.
-- [ ] Obtain consent-cleared real photos and higher-resolution/vector logo files if available.
-- [ ] Identify personal-data operator and approve the privacy policy and registration-form consent with a lawyer.
-- [ ] Choose privacy-friendly analytics and confirm whether a cookie notice is needed.
+Risk: medium because the permission scope, storage provider and third-party media choice affect personal data and privacy.
+
+## Stage 4 — Make routine editing easier
+
+- [ ] Observe a non-technical teammate updating a meeting date, form URL, copy and gallery content using the current data-file workflow.
+- [ ] Based on that test, choose a hosted CMS or visual editor only if manual updates are a real bottleneck. Keep the public site static if possible; grant editors only the access they need and use MFA.
+- [ ] If adding uploads later, first design authenticated roles, upload limits, server-side file checks and image/video re-encoding, safe storage, backups, deletion/retention and audit logs. Never trust browser-provided filenames or MIME types, and never serve uploaded originals as executable content.
+
+Risk: high for a custom upload/admin backend; keep it out of the MVP until there is an owner, a documented workflow and a security review.
+
+## Open decisions and launch blockers
+
+- Next meeting details and verified application URL.
+- Data operator, final privacy notice, consent wording and external form storage/retention.
+- Domain, host and account owners.
+- Public contact details.
+- Approved real photos, video permissions and team video recording process.
+- Future non-technical editor and whether a CMS is needed after a hands-on update trial.
+- Which participant/project metrics are current and safe to publish; do not reuse old counts without reconfirmation.
+- Whether analytics are needed; default is none until purpose and legal requirements are agreed.

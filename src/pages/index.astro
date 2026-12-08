@@ -1,8 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import LandingHero from "../components/LandingHero.astro";
-import { formatMeetingDate, hasAnnouncedMeeting, site } from "../lib/site";
+import { formatMeetingDate, hasAnnouncedMeeting, hasApplicationFlow, site } from "../lib/site";
 
+const applicationReady = hasApplicationFlow();
 const meetingAnnounced = hasAnnouncedMeeting();
 const meetingDate = site.nextMeeting.date ? formatMeetingDate(site.nextMeeting.date) : null;
 
@@ -31,7 +32,6 @@ const structuredData = {
           endDate: `${site.nextMeeting.date}T${site.nextMeeting.endTime}:00+03:00`,
           eventStatus: "https://schema.org/EventScheduled",
           eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-          isAccessibleForFree: true,
           location: {
             "@type": "Place",
             name: site.nextMeeting.venueName,
@@ -44,7 +44,7 @@ const structuredData = {
 };
 ---
 
-<Base title="Бизнес Мэтч — встречи предпринимателей и практиков в Минске" description="Бизнес Мэтч — бесплатные встречи для предпринимателей, специалистов и практиков в Минске. Знакомства, идеи и совместные проекты." structuredData={structuredData}>
+<Base title={site.metaTitle} description={site.metaDescription} structuredData={structuredData}>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
   <LandingHero />
   <main id="main">
@@ -54,15 +54,39 @@ const structuredData = {
         <h2>{site.about.title}</h2>
         <div>
           <p class="intro-copy">{site.about.text}</p>
-          <p class="intro-note"><strong>Главный вопрос клуба</strong><br />«{site.mainQuestion}»</p>
         </div>
+      </div>
+    </section>
+
+    {site.testimonials.length > 0 && <section class="section testimonials" id="stories">
+      <div class="section-heading">
+        <div><div class="section-label">{site.sections.testimonials.label}</div><h2>{site.sections.testimonials.title}</h2></div>
+        <p>{site.sections.testimonials.description}</p>
+      </div>
+      <div class="testimonial-grid">{site.testimonials.map((item) => <blockquote><p>«{item.quote}»</p><footer>{item.name}<span>{item.role}</span></footer></blockquote>)}</div>
+    </section>}
+
+    <section class="section people" id="people">
+      <div class="section-heading">
+        <div><div class="section-label">Команда клуба</div><h2>{site.videoShowcase.title}</h2></div>
+        <p>{site.videoShowcase.description}</p>
+      </div>
+      <div class="video-grid">
+        {site.videoShowcase.slots.map((slot) => <article class="video-card">
+          {slot.src ? <video class="team-video" controls preload="metadata" poster={slot.poster || undefined} aria-label={`${slot.person || slot.title}${slot.role ? ` — ${slot.role}` : ""}`}><source src={slot.src} />{slot.captions && <track kind="captions" src={slot.captions} srclang="ru" label="Русские субтитры" default />}</video> : (
+            <div class="video-placeholder" role="note" aria-label={`${slot.title}: запись ещё не добавлена`}>
+              <span class="video-status">{site.videoShowcase.emptyStatus}</span>
+            </div>
+          )}
+          <p class="video-caption">{slot.person || slot.title}{slot.role && <span>{slot.role}</span>}<span>{slot.caption || site.videoShowcase.permissionNote}</span></p>
+        </article>)}
       </div>
     </section>
 
     <section class="section audience" id="for-whom">
       <div class="section-heading">
-        <div><div class="section-label">Для кого</div><h2>Если вам есть чем поделиться — вам есть место за столом</h2></div>
-        <p>Для людей с разным опытом и масштабом дела. Важно желание действовать, быть полезным и открыто обсуждать идеи.</p>
+        <div><div class="section-label">{site.sections.audience.label}</div><h2>{site.sections.audience.title}</h2></div>
+        <p>{site.sections.audience.description}</p>
       </div>
       <div class="audience-grid">
         {site.audiences.map((item, index) => <article class="audience-card"><span class="card-index">0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}
@@ -72,35 +96,25 @@ const structuredData = {
     <section class="format-band" id="format">
       <div class="section format-inner">
         <div class="format-heading">
-          <div class="section-label light">Как проходит встреча</div>
-          <h2>Два часа,<br />три раунда разговора</h2>
-          <p>Участники сидят небольшими кругами примерно по десять человек. Внутри встречи каждый проходит три раунда.</p>
-          <span class="duration">Около 2 часов · бесплатно · Минск</span>
+          <div class="section-label light">{site.sections.methodology.label}</div>
+          <h2>{site.sections.methodology.title}</h2>
+          <p>{site.sections.methodology.description}</p>
+          <span class="duration">{site.sections.methodology.location}</span>
         </div>
         <div class="round-list">
-          {site.rounds.map((round) => <article class="round-card"><span>{round.number}</span><div><h3>{round.title}</h3><p>{round.text}</p></div></article>)}
+          {site.methodology.map((item) => <article class="round-card"><span>{item.number}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}
         </div>
-      </div>
-    </section>
-
-    <section class="section results" id="results">
-      <div class="section-heading results-heading">
-        <div><div class="section-label">Первый сезон</div><h2>Что уже получилось</h2></div>
-        <p>За пять встреч участники зарегистрировали совместные проекты. Эти цифры — опыт сообщества, а не обещание результата для каждого.</p>
-      </div>
-      <div class="results-grid">
-        {site.results.map((item) => <article class="result-card"><strong>{item.value}</strong><span>{item.label}</span></article>)}
       </div>
     </section>
 
     <section class="section benefits" id="benefits">
-      <div class="benefits-copy"><div class="section-label">Что вы получаете</div><h2>Возможности начинаются с разговора</h2><p>На встрече можно рассказать о своей работе, услышать свежий взгляд и увидеть, где опыт или ресурс одного человека может пригодиться другому.</p></div>
+      <div class="benefits-copy"><div class="section-label">{site.sections.benefits.label}</div><h2>{site.sections.benefits.title}</h2><p>{site.sections.benefits.description}</p></div>
       <ul class="benefit-list">{site.benefits.map((benefit, index) => <li><span>0{index + 1}</span>{benefit}</li>)}</ul>
     </section>
 
     <section class="values-band" id="values">
       <div class="section values-inner">
-        <div class="values-heading"><div class="section-label light">Наш культурный код</div><h2>Человек важнее визитки</h2><p>Клуб объединяет тех, кто готов развиваться, приносить пользу и отвечать за свои действия.</p></div>
+        <div class="values-heading"><div class="section-label light">{site.sections.values.label}</div><h2>{site.sections.values.title}</h2><p>{site.sections.values.description}</p></div>
         <div class="values-grid">{site.values.map((value, index) => <article class="value-card"><span>0{index + 1}</span><h3>{value.title}</h3><p>{value.text}</p></article>)}</div>
         <p class="promise">{site.disclaimer}</p>
       </div>
@@ -108,30 +122,34 @@ const structuredData = {
 
     <section class="section gallery" id="gallery">
       <div class="section-heading">
-        <div><div class="section-label">Встречи клуба</div><h2>{site.gallery.title}</h2></div>
+        <div><div class="section-label">{site.sections.gallery.label}</div><h2>{site.gallery.title}</h2></div>
         <p>{site.gallery.description}</p>
       </div>
-      <div class="gallery-placeholder" role="note">
+      {site.gallery.images.length > 0 ? <div class="photo-grid">
+        {site.gallery.images.map((image) => <figure><img src={image.src} alt={image.alt} loading="lazy" /><figcaption>{image.caption}</figcaption></figure>)}
+      </div> : <div class="gallery-placeholder" role="note">
         <div class="photo-symbol" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p>Место для фотографий с прошлых встреч</p>
-        <small>Добавим реальные снимки после подтверждения согласия участников</small>
-      </div>
+        <p>{site.sections.gallery.emptyTitle}</p>
+        <small>{site.sections.gallery.emptyDescription}</small>
+      </div>}
     </section>
 
     <section class="section faq" id="faq">
-      <div class="faq-heading"><div class="section-label">FAQ</div><h2>Перед первой встречей</h2><p>{site.contacts.telegramUrl || site.contacts.phone ? "Если остался вопрос, напишите или позвоните команде." : "Контакты команды сейчас уточняются и появятся здесь."}</p></div>
+      <div class="faq-heading"><div class="section-label">{site.sections.faq.label}</div><h2>{site.sections.faq.title}</h2><p>{site.contacts.telegramUrl || site.contacts.phone ? site.sections.faq.contactPrompt : site.sections.faq.emptyContactPrompt}</p></div>
       <div class="faq-list">{site.faq.map((item) => <details><summary>{item.question}<span aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div>
     </section>
 
     <section class="closing-cta" id="next-meeting">
-      <div class="section-label light">Ближайшая встреча</div>
-      <h2>Встречаемся, чтобы находить возможности друг для друга</h2>
+      <div class="section-label light">{site.sections.meeting.label}</div>
+      <h2>{site.motto}</h2>
+      <p class="closing-copy">{site.sections.meeting.description}</p>
       {meetingAnnounced && meetingDate ? (
-        <p class="meeting-summary"><strong>{meetingDate.day}, {meetingDate.weekday}</strong><br />{site.nextMeeting.startTime}–{site.nextMeeting.endTime} · {site.nextMeeting.venueName}, {site.nextMeeting.address}, {site.nextMeeting.city}<br />Участие бесплатное.</p>
+        <p class="meeting-summary"><strong>{meetingDate.day}, {meetingDate.weekday}</strong><br />{site.nextMeeting.startTime}–{site.nextMeeting.endTime} · {site.nextMeeting.venueName}, {site.nextMeeting.address}, {site.nextMeeting.city}</p>
       ) : (
-        <p>Встречи проходят бесплатно раз в месяц в Минске. Дату и ссылку для записи команда добавит после анонса.</p>
+        <p>{site.sections.meeting.applicationPrompt}</p>
       )}
-      {meetingAnnounced ? <a class="button button-light" href={site.nextMeeting.registrationUrl} target="_blank" rel="noopener noreferrer">Записаться на встречу <span aria-hidden="true">→</span></a> : <span class="button button-unavailable" aria-disabled="true">Дата следующей встречи появится здесь</span>}
+      {applicationReady ? <a class="button button-light" href={site.nextMeeting.registrationUrl} target="_blank" rel="noopener noreferrer">{site.sections.meeting.applyLabel} <span aria-hidden="true">→</span></a> : <span class="button button-unavailable" aria-disabled="true">{site.sections.meeting.pendingLabel}</span>}
+      {applicationReady && <a class="privacy-link" href={site.nextMeeting.privacyNoticeUrl}>{site.sections.meeting.privacyLinkLabel}</a>}
       {site.contacts.telegramUrl && <a class="cta-telegram" href={site.contacts.telegramUrl} target="_blank" rel="noopener noreferrer">Написать команде в Telegram</a>}
       {site.contacts.phone && <a class="cta-phone" href={`tel:${site.contacts.phone.replace(/[^+\d]/g, "")}`}>Позвонить команде</a>}
     </section>
@@ -142,10 +160,10 @@ const structuredData = {
       <div class="footer-about">
         <a class="footer-brand" href="#top">{site.name}<span>{site.tagline}</span></a>
         <p>{site.motto}</p>
-        <small>Минск · бесплатные встречи раз в месяц</small>
+        <small>{site.nextMeeting.city}</small>
       </div>
       <nav class="footer-nav" aria-label="Разделы сайта">
-        <a href="#about">О клубе</a><a href="#for-whom">Для кого</a><a href="#format">Формат встречи</a><a href="#faq">Вопросы</a>
+        <a href="#about">О клубе</a><a href="#people">Команда</a><a href="#for-whom">Для кого</a><a href="#format">Методология</a><a href="#faq">Вопросы</a>
       </nav>
       <div class="footer-links" aria-label="Контакты и документы">
         {site.contacts.telegramUrl && <a href={site.contacts.telegramUrl} target="_blank" rel="noopener noreferrer">Написать в Telegram</a>}
@@ -165,13 +183,23 @@ const structuredData = {
   .section-label { margin-bottom: 12px; color: var(--gold-on-light); font-size: .73rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
   .audience .section-label, .audience .card-index { color: #B5811B; }
   h2 { margin: 0; color: var(--landing-ink); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.05rem, 5vw, 3.7rem); font-weight: 400; letter-spacing: -.035em; line-height: 1.12; }
-  .intro, .results, .gallery { background: #fff; }
+  .intro, .gallery, .testimonials { background: #fff; }
   .intro { padding-top: 94px; padding-bottom: 96px; }
   .intro-grid { display: grid; gap: 28px; }
   .intro-grid h2 { max-width: 570px; }
   .intro-copy { margin: 0; color: var(--landing-muted); font-size: 1rem; line-height: 1.7; }
-  .intro-note { margin: 21px 0 0; padding: 15px 16px; border: 1px solid var(--landing-border); border-left: 2px solid var(--gold-on-light); color: var(--landing-navy); font-size: 1.12rem; font-weight: 600; line-height: 1.6; }
-  .intro-note strong { display: inline-block; margin-bottom: 5px; color: var(--gold-on-light); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+  .people { background: var(--landing-ivory); }
+  .video-grid, .testimonial-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .video-card { min-width: 0; }
+  .video-placeholder { display: grid; place-content: center; justify-items: center; gap: 13px; aspect-ratio: 16 / 10; padding: 24px; color: #fff; background: linear-gradient(140deg, #102442, #09162b); }
+  .team-video { display: block; width: 100%; aspect-ratio: 16 / 10; background: var(--landing-navy); }
+  .video-status { color: #e0e7f2; font-size: .84rem; text-align: center; }
+  .video-caption { margin: 13px 0 0; color: var(--landing-ink); font-weight: 650; }
+  .video-caption span { display: block; margin-top: 5px; color: var(--landing-muted); font-size: .82rem; font-weight: 400; line-height: 1.5; }
+  .testimonial-grid blockquote { margin: 0; padding: 24px; border: 1px solid var(--landing-border); background: var(--landing-ivory); }
+  .testimonial-grid blockquote > p { margin: 0 0 18px; color: var(--landing-ink); line-height: 1.65; }
+  .testimonial-grid footer { color: var(--landing-ink); font-weight: 650; }
+  .testimonial-grid footer span { display: block; color: var(--landing-muted); font-size: .84rem; font-weight: 400; }
   .audience { padding-top: 80px; background: var(--landing-ivory); }
   .section-heading { display: grid; gap: 20px; align-items: end; margin-bottom: 34px; }
   .section-heading h2 { max-width: 670px; }
@@ -192,13 +220,6 @@ const structuredData = {
   .round-card > span { color: var(--gold-on-dark); font-size: .8rem; }
   .round-card h3 { margin: 0 0 6px; color: #fff; font-size: 1.15rem; }
   .round-card p { margin: 0; color: #d5dce8; font-size: .92rem; line-height: 1.6; }
-  .results { padding-bottom: 76px; }
-  .results-heading { margin-bottom: 26px; }
-  .results-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .result-card { display: grid; align-content: space-between; min-height: 172px; padding: 24px; border: 1px solid var(--landing-border); background: #fff; }
-  .result-card strong { color: var(--gold-on-light); font-size: clamp(3.6rem, 7vw, 5rem); font-weight: 600; letter-spacing: -.05em; line-height: 1; }
-  .result-card span { max-width: 190px; color: var(--landing-muted); font-size: .9rem; }
-  .results-note { margin: 15px 0 0; color: #727887; font-size: .76rem; line-height: 1.55; }
   .benefits { display: grid; gap: 38px; padding-top: 86px; background: var(--landing-ivory); }
   .benefits-copy > p { max-width: 465px; color: var(--landing-muted); line-height: 1.7; }
   .benefit-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid #d9e0ea; }
@@ -221,6 +242,10 @@ const structuredData = {
   .photo-symbol::after { position: absolute; right: 12px; bottom: 9px; left: 12px; height: 1px; background: var(--gold-on-light); content: ""; }
   .gallery-placeholder p { margin: 0 0 6px; color: var(--landing-ink); font-weight: 650; }
   .gallery-placeholder small { max-width: 450px; color: var(--landing-muted); line-height: 1.5; }
+  .photo-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .photo-grid figure { margin: 0; }
+  .photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e7ebf1; }
+  .photo-grid figcaption { margin-top: 8px; color: var(--landing-muted); font-size: .85rem; }
   .faq { display: grid; gap: 34px; padding-top: 84px; background: var(--landing-ivory); }
   .faq-heading > p { max-width: 400px; color: var(--landing-muted); font-size: .9rem; line-height: 1.6; }
   .faq-list { border-top: 1px solid #d9e0ea; }
@@ -237,6 +262,7 @@ const structuredData = {
   .button-light { border: 1px solid transparent; border-radius: 10px; color: #0A182E; background: linear-gradient(var(--gold-on-dark), var(--gold-on-dark)) padding-box, var(--cta-gold-edge) border-box; box-shadow: 0 8px 20px rgba(9, 22, 43, 0.22), 0 0 12px rgba(207, 164, 70, 0.12); text-shadow: none; -webkit-text-stroke: 0; transition: background .2s ease, box-shadow .2s ease, transform .2s ease; }
   .button-light:hover { color: #0A182E; background: linear-gradient(color-mix(in srgb, var(--gold-on-dark) 82%, white), color-mix(in srgb, var(--gold-on-dark) 82%, white)) padding-box, var(--cta-gold-edge) border-box; box-shadow: 0 10px 24px rgba(9, 22, 43, 0.24), 0 0 14px rgba(207, 164, 70, 0.18); }
   .button-unavailable { color: #505b6f; border: 1px solid #cbd3df; }
+  .privacy-link { display: block; width: fit-content; margin-top: 12px; color: var(--landing-navy); font-size: .82rem; text-underline-offset: 3px; }
   .cta-telegram, .cta-phone { display: inline-flex; margin: 16px 0 0 17px; color: var(--landing-navy); font-size: .9rem; }
   .cta-phone { margin-left: 12px; }
   .footer { display: grid; gap: 20px; padding: 36px max(22px, calc((100% - 1120px)/2)) 28px; color: #d7deeb; background: linear-gradient(180deg, var(--landing-navy) 0%, var(--landing-blue-end) 100%); }
@@ -252,8 +278,8 @@ const structuredData = {
   .footer-links { display: flex; flex-wrap: wrap; gap: 10px 20px; color: #c0cada; font-size: .78rem; }
   .footer-links a { color: #c0cada; }
   @media (min-width: 900px) { .footer-inner { grid-template-columns: 1.2fr .8fr 1fr; align-items: start; gap: 44px; } .footer-links { justify-content: flex-end; text-align: right; } }
-  @media (max-width: 719px) { .audience-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 12px; min-height: 0; padding: 18px; } .card-index { grid-column: 1; grid-row: 1; padding-top: 3px; } .audience-card h3 { grid-column: 2; margin: 0 0 8px; font-size: 1.08rem; } .audience-card p { grid-column: 2; max-width: none; } .results-grid { gap: 10px; } .result-card { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 16px; min-height: 116px; padding: 18px; border-color: rgba(13, 33, 59, 0.16); } .result-card span { max-width: none; line-height: 1.45; } .round-card { grid-template-columns: auto minmax(0, 1fr); gap: 14px; } .round-card > span { padding-top: 2px; } .benefit-list { border-color: rgba(13, 33, 59, 0.12); } .benefit-list li { gap: 12px; padding: 12px 0; border-color: rgba(13, 33, 59, 0.12); font-size: 1rem; } .benefit-list li span { flex: 0 0 2ch; font-variant-numeric: tabular-nums; } }
-  @media (min-width: 720px) { .intro-grid, .section-heading, .faq { grid-template-columns: 1fr 1fr; gap: 54px; } .audience-grid, .values-grid { grid-template-columns: repeat(2, 1fr); } .results-grid { grid-template-columns: repeat(3, 1fr); } .benefits { grid-template-columns: .9fr 1.1fr; align-items: start; gap: 80px; } .format-inner { grid-template-columns: .8fr 1.2fr; gap: 80px; } }
+  @media (max-width: 719px) { .audience-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 12px; min-height: 0; padding: 18px; } .card-index { grid-column: 1; grid-row: 1; padding-top: 3px; } .audience-card h3 { grid-column: 2; margin: 0 0 8px; font-size: 1.08rem; } .audience-card p { grid-column: 2; max-width: none; } .round-card { grid-template-columns: auto minmax(0, 1fr); gap: 14px; } .round-card > span { padding-top: 2px; } .benefit-list { border-color: rgba(13, 33, 59, 0.12); } .benefit-list li { gap: 12px; padding: 12px 0; border-color: rgba(13, 33, 59, 0.12); font-size: 1rem; } .benefit-list li span { flex: 0 0 2ch; font-variant-numeric: tabular-nums; } }
+  @media (min-width: 720px) { .intro-grid, .section-heading, .faq { grid-template-columns: 1fr 1fr; gap: 54px; } .audience-grid, .values-grid, .video-grid, .testimonial-grid, .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .benefits { grid-template-columns: .9fr 1.1fr; align-items: start; gap: 80px; } .format-inner { grid-template-columns: .8fr 1.2fr; gap: 80px; } }
   @media (min-width: 1000px) { .audience-grid { grid-template-columns: repeat(4, 1fr); } .values-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 760px) { .section[id], .closing-cta[id] { scroll-margin-top: 76px; } .section, .closing-cta, .footer { padding-right: 18px; padding-left: 18px; } }
   @media (max-width: 600px) { .cta-telegram, .cta-phone { margin-left: 0; } .faq { gap: 18px; } .footer { padding-bottom: 96px; } }

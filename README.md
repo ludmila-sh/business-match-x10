@@ -1,6 +1,6 @@
 # Business Match Minsk
 
-A Russian-language static landing page for a free monthly community of entrepreneurs and experts in Minsk.
+A Russian-language static landing page for Бизнес Мэтч, a Minsk community for entrepreneurs, specialists and practitioners.
 
 ## Quick start
 
@@ -16,15 +16,15 @@ There are no runtime environment variables. The site is static and uses no serve
 
 ## Usage
 
-Edit `src/content/site.json` to update page copy, FAQ, meeting details, registration URL and contacts. Only use HTTPS links. Empty meeting fields keep registration disabled until the team supplies complete, current details. Replace the meeting details together so the page never publishes an incomplete event.
+Edit `src/content/site.json` to update page copy, FAQ, meeting details, registration URL, privacy-notice link, contacts, team-video placeholders and approved testimonials. External links must use HTTPS. The application link remains unavailable until both the team-approved form URL and privacy-notice link are set. The site has no admin panel, backend or application-data storage.
 
-Add real, consent-approved meeting photos under `src/assets/meetings/` and reference them from the gallery in `src/pages/index.astro`. Do not use generated people or photos without participant consent.
+For approved gallery photos, put optimized public copies in `public/media/` and add their path, alternative text and caption to the `gallery.images` list in `src/content/site.json`. For team videos, fill one of the two `videoShowcase.slots` entries with a public video path, approved name/role, poster and WebVTT captions file. Do not use generated people, stock photos as club imagery, or media without permission for publication. Keep private originals outside the public repository. Do not add made-up reviews to fill the optional testimonials section.
 
 The production landing page is `/`. Compare the preserved first-screen concepts at `/hero-a` and `/hero-b`; both routes are marked `noindex`.
 
 ## Project structure
 
-- `src/content/site.json` — editable Russian site content and current meeting configuration.
+- `src/content/site.json` — editable Russian site content, meeting configuration, video placeholders and approved testimonials.
 - `src/components/LandingHero.astro` — production landing hero; `HeroGlossy.astro` and `HeroCalm.astro` power the preserved A/B previews.
 - `src/pages/` — landing page, concept previews and privacy-policy draft.
 - `src/layouts/` — shared document metadata and security policy.
@@ -44,4 +44,4 @@ The npm configuration disables package install scripts. Dependencies are pinned 
 
 ## Deployment
 
-`npm run build` generates the static site in `dist/`. A preview can be deployed to a static host for review. Before public launch, the team still needs confirmed meeting/registration details, contact links, consent-approved club photos, a lawyer-reviewed privacy policy, a permanent domain and hosting headers. `public/robots.txt` blocks indexing during review; update it and add the final-domain sitemap at launch.
+`npm run build` generates the static site in `dist/`. A preview can be deployed to a static host for review. Before public launch, confirm the meeting and external application form, legal/privacy wording, domain and host ownership, MFA and host security headers. `public/robots.txt` blocks indexing during review; enable indexing only after the launch checklist is complete. Do not add analytics, third-party video embeds or file uploads without reviewing their privacy and security impact.

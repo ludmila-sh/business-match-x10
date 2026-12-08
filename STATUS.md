@@ -1,34 +1,33 @@
 # Status
 
-Updated: 2026-11-20
+Updated: 2026-12-06
 
 ## Works end-to-end
 
-- Static Astro site builds four pages: main landing, two first-screen concepts and a privacy-policy draft.
-- Main landing has its own full-page design, separate from the preserved `/hero-a` and `/hero-b` previews. It includes club description, audience, meeting format, first-season results, benefits, values, honest disclaimer and FAQ.
-- Hero uses an explicitly labelled temporary Pexels photo; the primary CTA leads to the confirmed registration link when configured, otherwise to the meeting information section.
-- Meeting registration and Telegram links remain safely inactive until verified URLs and complete current meeting details are supplied.
-- Sitemap and search indexing are intentionally disabled until a permanent domain is selected.
+- Astro static site has the main landing, two first-screen concepts and a privacy-policy draft.
+- The main page now follows the meeting decisions: concise first screen, club explanation, optional team-video cards, audience, methodology, values, gallery placeholder and a final application section.
+- The public page no longer states the participation price or shows unconfirmed project counts. The hero uses a navy-and-gold background instead of a stock photo.
+- The external application CTA stays inactive until the team supplies a verified HTTPS URL. The application is reviewed by organizers and is not automatic acceptance.
+- `robots.txt` still blocks indexing during review. The domain, hosting provider and public contacts are not confirmed.
 
 ## Verified
 
 - `npm run check`: 0 errors, warnings or hints.
-- `npm run build`: succeeds; generated all four static routes in `dist/` and optimized local images.
-- `npm audit --audit-level=high`: 0 vulnerabilities reported by npm registry.
+- `npm run build`: succeeded; generated all four static routes.
+- `npm run audit`: 0 known vulnerabilities reported by the npm registry at this check. This covers package advisories, not the site's whole security posture.
 - Astro content schema rejects non-HTTPS contact/registration links and invalid meeting dates/times.
 - npm install scripts are disabled in `.npmrc`; dependencies are pinned exactly and locked.
 
 ## Not done / blockers to publication
 
-- Manager/team still needs to approve the production visual style and logo treatment.
-- Need current meeting date/time/place and working registration link, plus Telegram URL.
-- Real photos exist with the manager but are not in the repository; consent must be confirmed.
-- `/privacy` is explicitly a draft, not an approved legal policy. Identify the data operator and get lawyer review.
-- Need permanent domain, hosting and account owner.
-- Need a tested content-editing workflow for a non-technical future editor. No CMS has been selected or installed.
-- Do not publish the “85 participants” figure until its meaning is confirmed.
-- No sitemap or analytics yet; add after domain and privacy decisions.
+- Need current meeting date/time/place and verified application URL; Telegram and phone contacts are also empty.
+- Real photos and approved team videos are not in the repository. Video cards are intentionally placeholders; collect permission for each publication.
+- `/privacy` is explicitly a draft, not an approved legal policy. Identify the personal-data operator and get the notice and external-form consent reviewed by a Belarusian lawyer.
+- Need permanent domain, hosting, named account owners and MFA.
+- The future non-technical editor is unknown; no CMS/admin has been selected or built. Test the file-based update workflow before deciding.
+- Do not publish old project/participant counts until definitions and current values are reconfirmed.
+- Before public launch: set host-level security headers, verify the form provider and privacy notice, review the deployed page and enable indexing only when ready.
 
 ## Next
 
-Show the landing and both preserved hero concepts to the manager. Ask for the missing event/contact data, consent-cleared photos, logo source files and feedback on the visual direction. See `ROADMAP.md` for launch decisions and follow-up.
+Run the check and build against the current changes; then review the preview on mobile and desktop. See `ROADMAP.md` for launch blockers and the staged photo/video and editing plans.

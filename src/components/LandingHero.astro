@@ -1,10 +1,9 @@
 ---
 import { Image } from "astro:assets";
 import logo from "../assets/logo-mark.png";
-import heroPhoto from "../assets/hero-stock-photo.jpg";
-import { hasAnnouncedMeeting, site } from "../lib/site";
+import { hasApplicationFlow, site } from "../lib/site";
 
-const meetingAnnounced = hasAnnouncedMeeting();
+const applicationReady = hasApplicationFlow();
 ---
 
 <header class="site-header">
@@ -14,31 +13,28 @@ const meetingAnnounced = hasAnnouncedMeeting();
         <span class="brand-copy"><strong>{site.name}</strong><span>{site.tagline}</span></span>
       </a>
       <nav class="desktop-nav" aria-label="Навигация по странице">
-        <a href="#about">О клубе</a><a href="#format">Формат</a><a href="#faq">Вопросы</a>
+        <a href="#about">О клубе</a><a href="#people">Команда</a><a href="#format">Методология</a><a href="#faq">Вопросы</a>
       </nav>
       <details class="mobile-nav">
         <summary aria-label="Меню сайта" aria-controls="mobile-menu"><span class="sr-only">Меню</span><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></summary>
       </details>
   </div>
-  <nav class="mobile-menu" id="mobile-menu" aria-label="Навигация по странице"><a href="#about">О клубе</a><a href="#for-whom">Для кого</a><a href="#format">Формат встречи</a><a href="#faq">Вопросы</a><a href="#next-meeting">Ближайшая встреча</a></nav>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Навигация по странице"><a href="#about">О клубе</a><a href="#people">Команда</a><a href="#for-whom">Для кого</a><a href="#format">Методология</a><a href="#faq">Вопросы</a><a href="#next-meeting">Ближайшая встреча</a></nav>
 </header>
 
 <section class="hero" id="top">
-  <Image class="hero-photo" src={heroPhoto} alt="" widths={[800, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="hero-wrap">
     <div class="hero-content">
       <div class="hero-copy">
-        <p class="hero-eyebrow">СОВМЕСТНЫЕ ПРОЕКТЫ · МИНСК</p>
-        <h1>{site.name}</h1>
+        <p class="hero-eyebrow">{site.name} · МИНСК</p>
+        <h1>{site.mainQuestion}</h1>
         <p class="descriptor">{site.tagline}</p>
         <p class="lead">{site.summary}</p>
-        {meetingAnnounced ? (
-          <a class="button button-primary" href={site.nextMeeting.registrationUrl} target="_blank" rel="noopener noreferrer">Записаться на встречу <span aria-hidden="true">→</span></a>
-        ) : site.contacts.telegramUrl ? (
-          <a class="button button-primary" href={site.contacts.telegramUrl} target="_blank" rel="noopener noreferrer">Следить за анонсом <span aria-hidden="true">→</span></a>
+        {applicationReady ? (
+          <a class="button button-primary" href={site.nextMeeting.registrationUrl} target="_blank" rel="noopener noreferrer">{site.sections.meeting.heroApplyLabel} <span aria-hidden="true">→</span></a>
         ) : (
-          <a class="button button-primary" href="#next-meeting">Узнать о ближайшей встрече <span aria-hidden="true">→</span></a>
+          <a class="button button-primary" href="#next-meeting">{site.sections.meeting.heroApplyLabel} <span aria-hidden="true">→</span></a>
         )}
       </div>
     </div>
@@ -47,12 +43,10 @@ const meetingAnnounced = hasAnnouncedMeeting();
   </div>
 </section>
 
-{meetingAnnounced ? (
-  <a class="mobile-sticky-cta" href={site.nextMeeting.registrationUrl} target="_blank" rel="noopener noreferrer" aria-hidden="true" inert>Записаться на встречу <span aria-hidden="true">→</span></a>
-) : site.contacts.telegramUrl ? (
-  <a class="mobile-sticky-cta" href={site.contacts.telegramUrl} target="_blank" rel="noopener noreferrer" aria-hidden="true" inert>Следить за анонсом <span aria-hidden="true">→</span></a>
+{applicationReady ? (
+  <a class="mobile-sticky-cta" href={site.nextMeeting.registrationUrl} target="_blank" rel="noopener noreferrer" aria-hidden="true" inert>Оставить заявку <span aria-hidden="true">→</span></a>
 ) : (
-  <a class="mobile-sticky-cta" href="#next-meeting" aria-hidden="true" inert>Ближайшая встреча <span aria-hidden="true">→</span></a>
+  <a class="mobile-sticky-cta" href="#next-meeting" aria-hidden="true" inert>Оставить заявку <span aria-hidden="true">→</span></a>
 )}
 
 <script>
@@ -116,10 +110,8 @@ const meetingAnnounced = hasAnnouncedMeeting();
   .site-header { position: fixed; z-index: 30; top: 0; right: 0; left: 0; height: 88px; background: transparent; box-shadow: none; transition: background-color .24s ease, box-shadow .24s ease; }
   .site-header.is-scrolled, .site-header:has(.mobile-nav[open]) { background: var(--landing-navy); box-shadow: 0 4px 16px rgba(4,16,31,.12); }
   .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(100%,1164px); height: 100%; margin: 0 auto; padding: 0 22px; }
-  .hero { position: relative; display: flex; min-height: 100svh; overflow: hidden; color: #fff; background: var(--landing-navy); isolation: isolate; }
-  .hero-photo, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero-photo { z-index: 0; object-fit: cover; object-position: center 42%; }
-  .hero-shade { z-index: 1; background: linear-gradient(90deg, rgba(7, 18, 37, .9) 0%, rgba(9, 22, 43, .72) 30%, rgba(9, 22, 43, .48) 55%, rgba(9, 22, 43, .28) 100%), linear-gradient(180deg, rgba(7, 18, 37, .35) 0%, rgba(9, 22, 43, .3) 48%, rgba(7, 18, 37, .68) 100%); }
+  .hero { position: relative; display: flex; min-height: 100svh; overflow: hidden; color: #fff; background: radial-gradient(ellipse at 82% 18%, rgba(207,164,70,.12), transparent 34%), linear-gradient(135deg, var(--landing-navy-deep), var(--landing-blue-end)); isolation: isolate; }
+  .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,18,37,.08), rgba(7,18,37,.28)); }
   .hero-wrap { position: relative; z-index: 2; display: flex; flex: 0 1 auto; flex-direction: column; width: min(100%, 1164px); min-height: 100svh; margin: 0 auto; padding: 22px 22px 20px; }
   .brand { display: inline-flex; align-items: center; gap: 13px; color: #fff; text-decoration: none; }
   .brand img { flex: 0 0 auto; width: 66px; height: auto; filter: brightness(.88) saturate(.76) contrast(1.05) drop-shadow(0 2px 8px rgba(0,0,0,.25)); }
@@ -139,10 +131,9 @@ const meetingAnnounced = hasAnnouncedMeeting();
   .lead { max-width: 510px; margin: 15px 0 0; color: #e2e8f1; font-size: clamp(1rem, 1.5vw, 1.12rem); line-height: 1.6; text-wrap: pretty; }
   .hero-copy > .button { margin-top: 32px; }
   .button { display: inline-flex; justify-content: center; align-items: center; gap: 18px; min-height: 50px; padding: 16px 28px; border: 1px solid transparent; border-radius: 10px; color: #0A182E; background: linear-gradient(var(--gold-on-dark), var(--gold-on-dark)) padding-box, var(--cta-gold-edge) border-box; box-shadow: 0 8px 20px rgba(9, 22, 43, 0.22), 0 0 12px rgba(207, 164, 70, 0.12); font-size: .92rem; font-weight: 650; letter-spacing: .02em; text-align: center; text-decoration: none; text-shadow: none; -webkit-text-stroke: 0; transition: background .2s ease, box-shadow .2s ease, transform .2s ease; }
-  .button-primary { position: relative; isolation: isolate; overflow: hidden; width: fit-content; padding: 18px 36px; border: 1px solid rgba(26,26,26,.12); border-top: 1px solid rgba(255,255,255,.4); border-radius: 10px; color: #1A1A1A; background: linear-gradient(180deg, #EBC05B 0%, #D5A232 100%); box-shadow: 0 8px 20px -4px rgba(0,0,0,.35); font-size: 16px; font-weight: 600; letter-spacing: -.01em; gap: 10px; text-shadow: none; -webkit-text-stroke: 0; transition: all .25s cubic-bezier(.22,1,.36,1); }
-  .button-primary::after { position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 58%; border-radius: inherit; background: linear-gradient(105deg, transparent 8%, rgba(255,255,255,.5) 48%, transparent 88%); content: ""; opacity: 0; pointer-events: none; transform: translateX(-150%) skewX(-18deg); animation: button-shimmer 5s ease-in-out infinite; }
+  .button-primary { width: fit-content; padding: 18px 28px; border: 1px solid #E6C472; border-radius: 8px; color: #09162B; background: #E6C472; box-shadow: none; font-size: 16px; font-weight: 650; letter-spacing: -.01em; gap: 10px; text-shadow: none; -webkit-text-stroke: 0; transition: background-color .18s ease, transform .18s ease; }
   .button-primary span { font-size: 1rem; transition: transform .25s cubic-bezier(.22,1,.36,1); }
-  .button-primary:hover { color: #1A1A1A; transform: translateY(-2px); box-shadow: 0 12px 26px -4px rgba(0,0,0,.4); }
+  .button-primary:hover { color: #09162B; background: #F0D589; transform: translateY(-1px); }
   .button-primary:hover span { transform: translateX(4px); }
   .button-primary:active { transform: scale(.98) translateY(0); box-shadow: 0 4px 10px -4px rgba(0,0,0,.38); }
   .mobile-sticky-cta { display: none; }
@@ -153,8 +144,7 @@ const meetingAnnounced = hasAnnouncedMeeting();
   @media (min-width: 900px) { .hero-wrap, .header-inner { padding-right: 22px; padding-left: 22px; } }
   @media (max-width: 719px) {
     .hero { min-height: 100svh; }
-    .hero-photo { object-position: 57% center; }
-    .hero-shade { background: linear-gradient(180deg, rgba(7, 18, 37, 0.88) 0%, rgba(9, 22, 43, 0.78) 45%, rgba(9, 22, 43, 0.48) 75%, rgba(7, 18, 37, 0.9) 100%); }
+    .hero-shade { background: linear-gradient(180deg, rgba(7,18,37,.12), rgba(7,18,37,.28)); }
     .site-header { height: 76px; }
     .header-inner { min-height: 76px; padding: 0 18px; }
     .hero-wrap { width: 100%; min-height: 100svh; padding: 92px 18px 0; }
@@ -179,14 +169,13 @@ const meetingAnnounced = hasAnnouncedMeeting();
     .hero-content { margin: 0; padding: clamp(60px, 9svh, 95px) 0 clamp(50px, 8svh, 82px); }
     .hero-copy { max-width: 540px; }
     .hero-eyebrow { margin-bottom: 12px; color: var(--gold-on-dark); font-size: .7rem; letter-spacing: .08em; text-shadow: none; }
-    h1 { font-size: clamp(2.5rem, 10.8vw, 4rem); font-weight: 650; line-height: 1; }
+    h1 { font-size: clamp(2.15rem, 9.2vw, 3.5rem); font-weight: 650; line-height: 1.04; }
     .descriptor { margin-top: 11px; font-size: .88rem; }
     .lead { max-width: 400px; margin: 13px 0 0; font-size: .95rem; line-height: 1.5; }
     .hero-copy > .button { margin-top: 32px; }
     .hero-footer { align-items: flex-end; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
     .scroll-cue { gap: 7px; font-size: .7rem; white-space: nowrap; }
     .mobile-sticky-cta { position: fixed; z-index: 25; isolation: isolate; overflow: hidden; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: min(360px, calc(100vw - 36px)); min-width: min(300px, calc(100vw - 36px)); max-width: calc(100vw - 36px); min-height: 46px; padding: 12px 20px; transform: translate(-50%, 8px); border: 1px solid rgba(26,26,26,.12); border-top: 1px solid rgba(255,255,255,.4); border-radius: 10px; color: #1A1A1A; background: linear-gradient(180deg, #EBC05B 0%, #D5A232 100%); box-shadow: 0 10px 25px -3px rgba(0,0,0,.45), 0 4px 10px -2px rgba(213,162,50,.25); font-size: 15px; font-weight: 600; letter-spacing: -.01em; text-decoration: none; text-shadow: none; -webkit-text-stroke: 0; opacity: 0; visibility: hidden; transition: all .3s cubic-bezier(.22,1,.36,1); }
-    .mobile-sticky-cta::after { position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 58%; border-radius: inherit; background: linear-gradient(105deg, transparent 8%, rgba(255,255,255,.5) 48%, transparent 88%); content: ""; opacity: 0; pointer-events: none; transform: translateX(-150%) skewX(-18deg); animation: button-shimmer 5s ease-in-out infinite; }
     .mobile-sticky-cta:hover { box-shadow: 0 12px 28px -3px rgba(0,0,0,.48), 0 5px 12px -2px rgba(213,162,50,.3); }
     .mobile-sticky-cta:active { transform: translate(-50%, 0) scale(.98); }
     .mobile-sticky-cta[data-visible] { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
@@ -195,9 +184,8 @@ const meetingAnnounced = hasAnnouncedMeeting();
   }
   @media (max-width: 719px) { .button-primary { width: 100%; padding: 16px 24px; } }
   @media (min-width: 720px) { .site-header { height: 88px; } .mobile-nav, .mobile-menu, .mobile-sticky-cta { display: none !important; } .desktop-nav { display: flex !important; } }
-  @media (max-width: 380px) { .hero-wrap, .header-inner { padding-right: 16px; padding-left: 16px; } .hero-content { padding: 52px 0 48px; } h1 { font-size: 2.4rem; } .scroll-cue { font-size: .64rem; } .mobile-sticky-cta { max-width: calc(100vw - 32px); padding-right: 16px; padding-left: 16px; } }
+  @media (max-width: 380px) { .hero-wrap, .header-inner { padding-right: 16px; padding-left: 16px; } .hero-content { padding: 52px 0 48px; } h1 { font-size: 2.1rem; } .scroll-cue { font-size: .64rem; } .mobile-sticky-cta { max-width: calc(100vw - 32px); padding-right: 16px; padding-left: 16px; } }
   @keyframes cta-entrance { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.98); box-shadow: 0 0 0 rgba(207,164,70,0); } 72% { opacity: 1; transform: translate(-50%, -2px) scale(1.01); box-shadow: 0 0 22px rgba(207,164,70,.28); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); box-shadow: 0 4px 14px rgba(207,164,70,.2); } }
-  @keyframes button-shimmer { 0%, 82%, 100% { opacity: 0; transform: translateX(-150%) skewX(-18deg); } 84% { opacity: .32; } 96% { opacity: 0; transform: translateX(230%) skewX(-18deg); } }
   @keyframes scroll-arrow-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
   @media (prefers-reduced-motion: reduce) { .button, .button-primary span, .scroll-cue span { transition: none; animation: none !important; } .button-primary::after { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .menu-icon i { transition: none; } }
