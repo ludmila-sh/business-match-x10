@@ -180,9 +180,14 @@ const structuredData = {
   .section-heading { display: grid; gap: 20px; align-items: end; margin-bottom: 34px; }
   .section-heading h2 { max-width: 670px; }
   .section-heading > p { max-width: 430px; margin: 0; color: var(--landing-muted); line-height: 1.7; }
-  .audience-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .audience-card, .value-card { padding: clamp(18px, 2.4vw, 28px); border-radius: var(--m3-shape-large); }
-  .audience-card { background: var(--m3-secondary-container); }
+  .audience-grid { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 12px; }
+  .audience-card, .value-card {
+    padding: clamp(18px, 2.4vw, 28px);
+    border: 1px solid #142b4c12;
+    border-radius: var(--m3-shape-large);
+    background: linear-gradient(155deg, var(--m3-surface-container) 55%, var(--m3-surface-highlight));
+    box-shadow: var(--m3-surface-shadow);
+  }
   .audience-card h3, .value-card h3, .round-card h3 { margin: 0 0 7px; font-size: clamp(1rem, 1.6vw, 1.17rem); line-height: 1.3; }
   .audience-card p, .value-card p, .round-card p { margin: 0; font-size: .94rem; line-height: 1.6; }
   .audience-card p, .value-card p { color: var(--landing-muted); }
@@ -203,7 +208,6 @@ const structuredData = {
   .benefit-list li { display: flex; align-items: baseline; gap: 17px; padding: 15px 0; border-bottom: 1px solid #d9e0ea; font-size: 1.02rem; }
   .benefit-list li span { color: var(--gold-on-light); font-size: .7rem; }
   .values-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
-  .value-card { background: var(--m3-surface-container); }
   .promise { margin: 22px 0 0; padding: 17px 0 0; border-top: 1px solid var(--landing-border); color: var(--landing-muted); font-size: .91rem; line-height: 1.65; }
   .gallery { padding-bottom: 84px; }
   .photo-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
