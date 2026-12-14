@@ -10,9 +10,9 @@ The public site must not state whether participation is free or paid. Do not inv
 
 ## Current state
 
-The Astro site remains static. The landing page has been reshaped around the meeting's decisions: a restrained first screen, separate explanation and methodology sections, a reserved team-video showcase and an optional testimonials section. Content is kept in `src/content/site.json`; two empty video cards show the intended pattern without pretending to be real recordings. Unconfirmed project counts were removed from the page. The application button becomes active only when both the team-approved HTTPS form URL and approved privacy-notice link are set; with the current empty fields it stays unavailable.
+The Astro site remains static. Editable content lives in `src/content/site.json`. The hero shows three portraits in order: Andrey and Zhanna, Andrey, then Zhanna. During development the flip shows clearly marked draft copy; production shows the flip only for entries with a biography. The application button temporarily opens the existing Google Form. The form URL is reusable and the site publishes no meeting date.
 
-`/privacy` is still a draft and must not be presented as the final policy. The working tree includes the user-provided `transcript.md`; keep it until the team has reviewed the project rules and roadmap. Do not remove it automatically.
+The first release omits the privacy page and its links. Add the approved policy in the next iteration. Keep `transcript.md` and the original portraits local and out of Git. The optimized WebP portraits are the assets required by the deployed site.
 
 ## Stage 1 — Finish the prototype (about 1–2 hours)
 
@@ -30,17 +30,17 @@ Risk: low for static copy and layout changes; medium for publication because the
 
 ## Stage 2 — Public MVP launch (before publishing)
 
-- [ ] Complete the six-section draft in `src/pages/privacy.astro` with the actual operator details, contact for privacy requests, data fields and purpose, legal basis, retention and deletion process, service providers, countries of storage/access and effective date. Verify the host's logs and cookie settings. Resolve all bracketed fields and remove the draft notice after approval.
+- [ ] For the policy iteration, confirm the operator details, contact for privacy requests, data fields and purpose, legal basis, retention and deletion process, service providers, countries of storage/access and effective date. Verify the host's logs and cookie settings.
 - [ ] Verify the actual external form from a visitor's point of view. Confirm where responses go, that responses are private, and that the organizer receives a test submission. Show the privacy information before submission and verify how the chosen legal basis is recorded, including the consent version if used.
-- [ ] Confirm permission to publish both leadership photos. Hide any empty media blocks before public launch. Publish only verified claims and working links.
+- [ ] Confirm permission to publish all three team photos. Publish only verified claims, approved biographies and working links.
 - [ ] On staging, check desktop and mobile layouts, keyboard navigation, reduced motion, and the states with and without a meeting/application link. Verify HTTPS, response headers, deploy rollback, and final indexing settings. Run the production build and dependency audit before release.
-- [ ] Confirm the next meeting's date, time, venue and current application form URL. Put only verified values in `src/content/site.json`.
+- [ ] Verify the reusable form and its current wording from a logged-out session. Keep event dates in the organizers' announcement and form while the universal link is in use.
 - [ ] Confirm which team contact, if any, should be public. Do not publish a personal phone number without permission.
 - [ ] Identify the personal-data operator. Have the privacy notice and form consent reviewed by a Belarusian lawyer. Keep application-data consent separate from permission to publish photos/videos; never treat a button click as either consent.
 - [ ] Confirm the external form owner, access roles, MFA, storage location and retention. The website must not proxy, log or store application data.
-- [ ] Choose the domain and static host, with named account owners and MFA.
+- [ ] Get the confirmed domain and hosting details from the deployment owner. Share repository access and the Astro build command and output directory.
 - [ ] Configure HTTPS and host-level security headers, including a content policy, frame restrictions and content-type protection. Check the current CSP against the built site and any approved embeds.
-- [ ] Replace the draft privacy route only after legal approval; add a clear link near the external form.
+- [ ] In the next iteration, add the approved privacy page and a clear link near the external form.
 - [ ] Check the host's public indexing settings. Keep `robots.txt` closed during review and enable indexing only after the launch checklist is complete.
 - [ ] Check mobile and desktop layout, keyboard access, external links, metadata and meeting details on the deployed preview.
 

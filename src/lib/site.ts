@@ -31,7 +31,6 @@ const siteSchema = z.object({
     address: z.string(),
     city: text,
     registrationUrl: optionalLink,
-    privacyNoticeUrl: z.union([z.literal(""), z.literal("/privacy"), httpsUrl]),
   }),
   contacts: z.object({
     telegramUrl: optionalLink,
@@ -54,7 +53,8 @@ const siteSchema = z.object({
       photo: localImage.optional(),
       captions: localCaptions,
       caption: z.string(),
-    }).refine((slot) => !slot.src || Boolean(slot.captions), "Published team videos need captions")).length(2),
+      biography: z.string().trim().optional(),
+    }).refine((slot) => !slot.src || Boolean(slot.captions), "Published team videos need captions")).min(1).max(3),
   }),
   testimonials: z.array(z.object({ quote: text, name: text, role: text })),
   heroFacts: textItems,
@@ -66,7 +66,7 @@ const siteSchema = z.object({
     testimonials: z.object({ label: text, title: text, description: text }),
     gallery: z.object({ label: text, emptyTitle: text, emptyDescription: text }),
     faq: z.object({ label: text, title: text, contactPrompt: text, emptyContactPrompt: text }),
-    meeting: z.object({ label: text, description: text, applicationPrompt: text, heroApplyLabel: text, applyLabel: text, pendingLabel: text, privacyLinkLabel: text }),
+    meeting: z.object({ label: text, description: text, applicationPrompt: text, heroApplyLabel: text, applyLabel: text, pendingLabel: text }),
   }),
   benefits: z.array(text),
   values: textItems,
@@ -97,5 +97,5 @@ export function hasAnnouncedMeeting(): boolean {
 }
 
 export function hasApplicationFlow(): boolean {
-  return Boolean(site.nextMeeting.registrationUrl && site.nextMeeting.privacyNoticeUrl);
+  return Boolean(site.nextMeeting.registrationUrl);
 }

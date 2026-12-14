@@ -21,55 +21,181 @@ const stories = slots.filter((slot) => slot.photo || slot.src);
         ))}
       </div>}
       <div class="story-panels">
-        {stories.map((story) => (
+        {stories.map((story, index) => {
+          const canFlip = !story.src && (Boolean(story.biography) || import.meta.env.DEV);
+          const backId = `story-bio-${index}`;
+          return (
           <figure class:list={["story-card", { "story-video": story.src }]}>
             {story.src ? (
               <video controls preload="none" poster={story.poster || story.photo || undefined} aria-label={story.person || story.title}>
                 <source src={story.src} />
                 {story.captions && <track kind="captions" src={story.captions} srclang="ru" label="Русские субтитры" default />}
               </video>
-            ) : <img src={story.photo} alt="" width="1120" height="1400" decoding="async" />}
+            ) : (
+              <div class="portrait-flip">
+                <div class="portrait-face">
+                  <img class:list={{ "portrait-zhanna": story.photo === "/media/team-zhanna.webp" }} src={story.photo} alt="" decoding="async" />
+                </div>
+                {canFlip && (
+                  <div class="portrait-back" id={backId} tabindex="0" inert>
+                    <span class="bio-kicker">{story.biography ? (story.role || title) : "Черновик для команды"}</span>
+                    <strong>{story.person || story.title}</strong>
+                    <p>{story.biography || (index === 0
+                      ? "Здесь будет короткая история о том, как Андрей и Жанна начали работать вместе и каким хотят видеть клуб."
+                      : "Здесь будет несколько предложений о роли в клубе и о том, с какими вопросами сюда можно обратиться.")}</p>
+                  </div>
+                )}
+              </div>
+            )}
             <figcaption>
               <strong>{story.person || story.title}</strong>
               {story.role && <span>{story.role}</span>}
               {story.caption && <span>{story.caption}</span>}
             </figcaption>
+            {canFlip && <button class="flip-control" type="button" aria-label="Показать описание" aria-expanded="false" aria-controls={backId} hidden>
+              <span class="flip-mark" aria-hidden="true"></span>
+            </button>}
+            {stories.length > 1 && <button class="story-select" type="button" aria-label={`Выбрать карточку: ${story.person || story.title}`} tabindex="-1" hidden />}
           </figure>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>
 )}
 
 <script>
-  document.querySelector(".story-picker")?.addEventListener("change", (event) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    document.querySelectorAll<HTMLVideoElement>(".story-picker video").forEach((video) => video.pause());
+  const picker = document.querySelector<HTMLElement>(".story-picker");
+  const panels = picker?.querySelector<HTMLElement>(".story-panels");
+  const controls = Array.from(picker?.querySelectorAll<HTMLInputElement>(".story-options input") ?? []);
+
+  const selectStory = (index: number) => {
+    const control = controls[index];
+    if (!control || control.checked) return;
+    control.checked = true;
+    control.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  panels?.querySelectorAll<HTMLElement>(".story-card").forEach((card, index) => {
+    const select = card.querySelector<HTMLButtonElement>(".story-select");
+    if (select) {
+      select.hidden = false;
+      select.addEventListener("click", () => selectStory(index));
+    }
+
+    const flip = card.querySelector<HTMLButtonElement>(".flip-control");
+    const back = card.querySelector<HTMLElement>(".portrait-back");
+    if (!flip || !back) return;
+
+    const setFlipped = (flipped: boolean) => {
+      card.classList.toggle("is-flipped", flipped);
+      flip.setAttribute("aria-expanded", String(flipped));
+      flip.setAttribute("aria-label", flipped ? "Вернуться к фотографии" : "Показать описание");
+      back.inert = !flipped;
+      if (!flipped) back.scrollTop = 0;
+    };
+
+    flip.hidden = false;
+    flip.addEventListener("click", () => setFlipped(flip.getAttribute("aria-expanded") !== "true"));
+    back.addEventListener("click", () => {
+      setFlipped(false);
+      flip.focus({ preventScroll: true });
+    });
+    card.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || flip.getAttribute("aria-expanded") !== "true") return;
+      setFlipped(false);
+      flip.focus({ preventScroll: true });
+    });
+    picker?.addEventListener("change", (event) => {
+      if (event.target instanceof HTMLInputElement) setFlipped(false);
+    });
   });
+
+  picker?.addEventListener("change", () => {
+    picker.querySelectorAll<HTMLVideoElement>("video").forEach((video) => video.pause());
+  });
+
+  if (panels && controls.length > 1) {
+    let start: { id: number; x: number; y: number } | undefined;
+    let suppressClick = false;
+
+    panels.addEventListener("pointerdown", (event) => {
+      suppressClick = false;
+      if (!event.isPrimary || event.pointerType === "mouse" || (event.target instanceof Element && event.target.closest("video"))) return;
+      start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    panels.addEventListener("pointercancel", () => { start = undefined; });
+    panels.addEventListener("pointerup", (event) => {
+      if (start?.id !== event.pointerId) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      start = undefined;
+      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      suppressClick = true;
+      const current = controls.findIndex((control) => control.checked);
+      selectStory((current + (dx < 0 ? 1 : -1) + controls.length) % controls.length);
+    });
+    panels.addEventListener("click", (event) => {
+      if (!suppressClick || event.detail === 0) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { capture: true });
+  }
 </script>
 
 <style>
   .team-stories { width: min(86%, 310px); justify-self: center; scroll-margin-top: 100px; }
   .team-heading { margin: 0 0 14px; }
   h2 { display: flex; gap: 9px; align-items: center; margin: 0; font-size: .76rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
-  h2::before { content: ""; width: 18px; height: 1px; background: #d3a962; }
   .team-description { margin: 5px 0 0; color: var(--m3-on-dark-muted); font-size: .8rem; line-height: 1.5; }
   .story-picker { display: flex; flex-direction: column-reverse; gap: 12px; }
-  .story-panels { position: relative; display: grid; isolation: isolate; }
-  .story-card { grid-area: 1 / 1; position: relative; margin: 0; overflow: hidden; border: 1px solid #e8c38960; border-radius: 22px 22px 22px 7px; background: #101b2c; box-shadow: 0 18px 48px #02071188; transform-origin: 50% 70%; }
-  .story-picker:has(.story-options) .story-card { z-index: -1; transform: translateX(14%) rotate(9deg) scale(.9); filter: brightness(.54) saturate(.72); transition: transform .42s cubic-bezier(.22,1,.36,1), filter .3s ease; pointer-events: none; }
+  .story-panels { position: relative; display: grid; isolation: isolate; touch-action: pan-y pinch-zoom; }
+  .story-card { grid-area: 1 / 1; position: relative; margin: 0; overflow: hidden; border-radius: var(--m3-shape-large); background: #101b2c; box-shadow: 0 18px 48px #02071170; transform-origin: 50% 70%; }
+  .story-picker:has(.story-options) .story-card { z-index: 0; transform: translateX(12%) rotate(6deg) scale(.9); filter: brightness(.67) saturate(.8); transition: transform .42s cubic-bezier(.22,1,.36,1), filter .3s ease; }
   .story-picker:has(.story-options) .story-video { visibility: hidden; }
-  .story-picker:has(label:first-child input:checked) .story-card:first-child,
-  .story-picker:has(label:last-child input:checked) .story-card:last-child { z-index: 1; visibility: visible; transform: none; filter: none; pointer-events: auto; }
-  .story-picker:has(label:last-child input:checked) .story-card:first-child { transform: translateX(-14%) rotate(-9deg) scale(.9); }
+  .story-picker:has(label:nth-child(1) input:checked) .story-card:nth-child(1),
+  .story-picker:has(label:nth-child(2) input:checked) .story-card:nth-child(2),
+  .story-picker:has(label:nth-child(3) input:checked) .story-card:nth-child(3) { z-index: 1; visibility: visible; transform: none; filter: none; }
+  .story-picker:has(label:nth-child(1) input:checked) .story-card:nth-child(3),
+  .story-picker:has(label:nth-child(2) input:checked) .story-card:nth-child(1),
+  .story-picker:has(label:nth-child(3) input:checked) .story-card:nth-child(2) { transform: translateX(-12%) rotate(-6deg) scale(.9); }
   .story-card img, .story-card video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center top; }
   .story-card video { object-fit: contain; }
   figcaption { position: absolute; inset: auto 0 0; display: grid; gap: 3px; padding: 48px 19px 16px; color: #fff; background: linear-gradient(transparent, #07111fed 86%); }
-  figcaption::before { content: ""; width: 20px; height: 2px; margin-bottom: 5px; background: #d3a962; }
+  .story-card:has(.flip-control) figcaption { padding-right: 52px; }
   .story-video figcaption { position: static; padding: 12px 18px; background: #101b2c; }
   figcaption strong { font-size: 1.18rem; font-weight: 600; letter-spacing: -.025em; }
-  .story-picker:has(label:first-child input:checked) .story-card:last-child figcaption,
-  .story-picker:has(label:last-child input:checked) .story-card:first-child figcaption { visibility: hidden; }
+  .story-picker:has(.story-options) .story-card :is(figcaption, .flip-control) { visibility: hidden; }
+  .story-picker:has(label:nth-child(1) input:checked) .story-card:nth-child(1) :is(figcaption, .flip-control),
+  .story-picker:has(label:nth-child(2) input:checked) .story-card:nth-child(2) :is(figcaption, .flip-control),
+  .story-picker:has(label:nth-child(3) input:checked) .story-card:nth-child(3) :is(figcaption, .flip-control) { visibility: visible; }
+  .portrait-flip { display: grid; transform: perspective(950px); transform-style: preserve-3d; transition: transform .48s cubic-bezier(.22, 1, .36, 1); }
+  .story-card.is-flipped .portrait-flip { transform: perspective(950px) rotateY(180deg); }
+  .portrait-face, .portrait-back { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; min-width: 0; }
+  .portrait-face .portrait-zhanna { object-position: center 38%; }
+  .portrait-back { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; padding: clamp(19px, 4vw, 30px); background: radial-gradient(ellipse at 100% 100%, #dfd4bf, transparent 70%), #f7f3e9; color: var(--landing-ink); transform: rotateY(180deg); overflow-wrap: anywhere; cursor: pointer; }
+  .portrait-back::-webkit-scrollbar { display: none; }
+  .portrait-back strong { display: block; margin-top: 7px; font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 580; line-height: 1.14; letter-spacing: -.04em; }
+  .portrait-back p { margin: 10px 0 0; color: #3d4c60; font-size: .93rem; line-height: 1.5; }
+  .bio-kicker { color: #705026; font-size: .77rem; }
+  .flip-control, .story-select { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .story-select { z-index: 2; }
+  .story-picker:has(label:nth-child(1) input:checked) .story-card:nth-child(1) .story-select,
+  .story-picker:has(label:nth-child(2) input:checked) .story-card:nth-child(2) .story-select,
+  .story-picker:has(label:nth-child(3) input:checked) .story-card:nth-child(3) .story-select { display: none; }
+  .flip-control { z-index: 3; color: #fff5dc; }
+  .flip-mark { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 34px; height: 28px; background: radial-gradient(ellipse, #07111f9e 12%, transparent 76%); }
+  .flip-mark::before { content: ""; width: 13px; height: 8px; margin-top: 2px; border: 1.5px solid currentColor; border-bottom: 0; border-right-color: transparent; border-radius: 9px 9px 0 0; transform: rotate(-17deg); }
+  .flip-mark::after { content: ""; position: absolute; top: 9px; right: 10px; width: 5px; height: 5px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(12deg); }
+  .flip-control:focus-visible, .portrait-back:focus-visible { outline: none; }
+  .story-card:has(:is(.flip-control, .portrait-back):focus-visible) { box-shadow: 0 0 8px 4px #b5caffb0, 0 0 22px 6px #8daeff8c, 0 18px 48px #02071170; }
+  @media (hover: hover) {
+    .story-card:has(.flip-control:hover) { box-shadow: 0 0 21px 5px #8daeff60, 0 18px 48px #02071170; }
+  }
+  .story-picker .story-card.is-flipped figcaption { display: none; }
+  .is-flipped .flip-control { inset: auto 8px 8px auto; width: 44px; height: 44px; }
+  .is-flipped .flip-mark { right: 0; bottom: 0; color: #514021; background: radial-gradient(ellipse, #d0bb8b75, transparent 75%); transform: scaleX(-1); }
   figcaption span { font-size: .85rem; color: var(--m3-on-dark-muted); }
   .story-options { display: flex; justify-content: center; }
   label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--m3-shape-full); cursor: pointer; }
@@ -78,5 +204,5 @@ const stories = slots.filter((slot) => slot.photo || slot.src);
   input:checked + span { width: 24px; background: var(--m3-primary); }
   label:hover { background: var(--m3-dark-selected); }
   label:has(input:focus-visible) { outline: 2px solid var(--m3-primary); outline-offset: -2px; }
-  @media (prefers-reduced-motion: reduce) { .story-picker:has(.story-options) .story-card { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .story-picker:has(.story-options) .story-card, .portrait-flip { transition: none; } }
 </style>

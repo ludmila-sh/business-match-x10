@@ -16,7 +16,7 @@ There are no runtime environment variables. The site is static and uses no serve
 
 ## Usage
 
-Edit `src/content/site.json` to update page copy, FAQ, meeting details, registration URL, privacy-notice link, contacts, team-video placeholders and approved testimonials. External links must use HTTPS. The application link remains unavailable until both the team-approved form URL and privacy-notice link are set. The site has no admin panel, backend or application-data storage.
+Edit `src/content/site.json` to update page copy, FAQ, meeting details, contacts and approved testimonials. The registration buttons use the reusable HTTPS Google Forms link. The site has no admin panel, backend or application-data storage. In `videoShowcase.slots`, set a portrait's `biography` to publish its reverse side. The development server displays clearly marked sample text while biographies are pending.
 
 For approved gallery photos, put optimized public copies in `public/media/` and add their path, alternative text and caption to the `gallery.images` list in `src/content/site.json`. For team videos, fill one of the two `videoShowcase.slots` entries with a public video path, approved name/role, poster and WebVTT captions file. Do not use generated people, stock photos as club imagery, or media without permission for publication. Keep private originals outside the public repository. Do not add made-up reviews to fill the optional testimonials section.
 
@@ -26,7 +26,7 @@ The production landing page is `/`. Compare the preserved first-screen concepts 
 
 - `src/content/site.json` — editable Russian site content, meeting configuration, video placeholders and approved testimonials.
 - `src/components/LandingHero.astro` — production landing hero; `HeroGlossy.astro` and `HeroCalm.astro` power the preserved A/B previews.
-- `src/pages/` — landing page, concept previews and privacy-policy draft.
+- `src/pages/` — landing page and concept previews.
 - `src/layouts/` — shared document metadata and security policy.
 - `src/styles/` — shared design tokens and base styles.
 - `sources/` — materials supplied by the team; not published directly.

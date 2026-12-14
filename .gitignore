@@ -12,6 +12,13 @@ credentials/*
 .npm-cache/
 .npm-logs/
 
+# Internal meeting notes and original portraits
+/transcript.md
+/sources/Andrey.HEIC
+/sources/Andrey_Zhanna.HEIC
+/sources/Andrey_smile.HEIC
+/sources/Zhanna.JPG
+
 # Editor and OS files
 .idea/
 .vscode/

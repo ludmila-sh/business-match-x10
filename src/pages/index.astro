@@ -73,21 +73,20 @@ const structuredData = {
         <p>{site.sections.audience.description}</p>
       </div>
       <div class="audience-grid">
-        {site.audiences.map((item, index) => <article class="audience-card"><span class="card-index">0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}
+        {site.audiences.map((item) => <article class="audience-card"><h3>{item.title}</h3><p>{item.text}</p></article>)}
       </div>
     </section>
 
-    <section class="format-band" id="format">
-      <div class="section format-inner">
+    <section class="section format-band" id="format">
+      <div class="format-inner">
         <div class="format-heading">
           <div class="section-label light">{site.sections.methodology.label}</div>
           <h2>{site.sections.methodology.title}</h2>
           <p>{site.sections.methodology.description}</p>
-          <span class="duration">{site.sections.methodology.location}</span>
         </div>
-        <div class="round-list">
-          {site.methodology.map((item) => <article class="round-card"><span>{item.number}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}
-        </div>
+        <ol class="round-list">
+          {site.methodology.map((item) => <li class="round-card"><span aria-hidden="true">{item.number}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}
+        </ol>
       </div>
     </section>
 
@@ -97,26 +96,25 @@ const structuredData = {
     </section>
 
     <section class="values-band" id="values">
-      <div class="section values-inner">
-        <div class="values-heading"><div class="section-label light">{site.sections.values.label}</div><h2>{site.sections.values.title}</h2><p>{site.sections.values.description}</p></div>
-        <div class="values-grid">{site.values.map((value, index) => <article class="value-card"><span>0{index + 1}</span><h3>{value.title}</h3><p>{value.text}</p></article>)}</div>
+      <div class="section">
+        <div class="section-heading">
+          <div><div class="section-label">{site.sections.values.label}</div><h2>{site.sections.values.title}</h2></div>
+          <p>{site.sections.values.description}</p>
+        </div>
+        <div class="values-grid">{site.values.map((value) => <article class="value-card"><h3>{value.title}</h3><p>{value.text}</p></article>)}</div>
         <p class="promise">{site.disclaimer}</p>
       </div>
     </section>
 
-    <section class="section gallery" id="gallery">
+    {site.gallery.images.length > 0 && <section class="section gallery" id="gallery">
       <div class="section-heading">
         <div><div class="section-label">{site.sections.gallery.label}</div><h2>{site.gallery.title}</h2></div>
         <p>{site.gallery.description}</p>
       </div>
-      {site.gallery.images.length > 0 ? <div class="photo-grid">
+      <div class="photo-grid">
         {site.gallery.images.map((image) => <figure><img src={image.src} alt={image.alt} loading="lazy" /><figcaption>{image.caption}</figcaption></figure>)}
-      </div> : <div class="gallery-placeholder" role="note">
-        <div class="photo-symbol" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p>{site.sections.gallery.emptyTitle}</p>
-        <small>{site.sections.gallery.emptyDescription}</small>
-      </div>}
-    </section>
+      </div>
+    </section>}
 
     <section class="section faq" id="faq">
       <div class="faq-heading"><div class="section-label">{site.sections.faq.label}</div><h2>{site.sections.faq.title}</h2><p>{site.contacts.telegramUrl || site.contacts.phone ? site.sections.faq.contactPrompt : site.sections.faq.emptyContactPrompt}</p></div>
@@ -135,7 +133,6 @@ const structuredData = {
         <p class="meeting-summary"><strong>{meetingDate.day}, {meetingDate.weekday}</strong><br />{site.nextMeeting.startTime}–{site.nextMeeting.endTime} · {site.nextMeeting.venueName}, {site.nextMeeting.address}, {site.nextMeeting.city}</p>
       ) : applicationReady && <p>{site.sections.meeting.applicationPrompt}</p>}
       {applicationReady ? <a class="button-light" href={site.nextMeeting.registrationUrl} target="_blank" rel="noopener noreferrer">{site.sections.meeting.applyLabel} <span aria-hidden="true">→</span></a> : <p class="meeting-status">{site.sections.meeting.pendingLabel}</p>}
-      {applicationReady && <a class="privacy-link" href={site.nextMeeting.privacyNoticeUrl}>{site.sections.meeting.privacyLinkLabel}</a>}
       {site.contacts.telegramUrl && <a class="cta-telegram" href={site.contacts.telegramUrl} target="_blank" rel="noopener noreferrer">Написать команде в Telegram</a>}
       {site.contacts.phone && <a class="cta-phone" href={`tel:${site.contacts.phone.replace(/[^+\d]/g, "")}`}>Позвонить команде</a>}
       </div>
@@ -156,7 +153,6 @@ const structuredData = {
       <div class="footer-links" aria-label="Контакты и документы">
         {site.contacts.telegramUrl && <a href={site.contacts.telegramUrl} target="_blank" rel="noopener noreferrer">Написать в Telegram</a>}
         {site.contacts.phone && <a href={`tel:${site.contacts.phone.replace(/[^+\d]/g, "")}`}>{site.contacts.phone}</a>}
-        {site.nextMeeting.privacyNoticeUrl ? <a href={site.nextMeeting.privacyNoticeUrl}>{site.sections.meeting.privacyLinkLabel}</a> : import.meta.env.DEV && <a href="/privacy">Черновик политики</a>}
       </div>
     </div>
   </footer>
@@ -169,8 +165,7 @@ const structuredData = {
   main { background: var(--m3-surface); }
   .section { width: 100%; margin: 0; padding: clamp(70px, 9vw, 112px) max(22px, calc((100% - 1120px)/2)); background: transparent; }
   .section-label { margin-bottom: 12px; color: var(--gold-on-light); font-size: .73rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
-  .audience .section-label, .audience .card-index { color: #B5811B; }
-  h2 { margin: 0; color: var(--landing-ink); font-family: var(--font-sans); font-size: clamp(2.05rem, 5vw, 3.7rem); font-weight: 620; letter-spacing: -.035em; line-height: 1.12; }
+  h2 { margin: 0; color: var(--landing-ink); font-family: var(--font-sans); font-size: clamp(1.95rem, 4.1vw, 3.25rem); font-weight: 620; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
   .intro, .gallery, .testimonials { background: #fff; }
   .intro { padding-top: 94px; padding-bottom: 96px; }
   .intro-grid { display: grid; gap: 28px; }
@@ -181,48 +176,36 @@ const structuredData = {
   .testimonial-grid blockquote > p { margin: 0 0 18px; color: var(--landing-ink); line-height: 1.65; }
   .testimonial-grid footer { color: var(--landing-ink); font-weight: 650; }
   .testimonial-grid footer span { display: block; color: var(--landing-muted); font-size: .84rem; font-weight: 400; }
-  .audience { padding-top: 80px; background: var(--landing-ivory); }
+  .audience { padding-bottom: clamp(28px, 5vw, 62px); }
   .section-heading { display: grid; gap: 20px; align-items: end; margin-bottom: 34px; }
   .section-heading h2 { max-width: 670px; }
   .section-heading > p { max-width: 430px; margin: 0; color: var(--landing-muted); line-height: 1.7; }
   .audience-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .audience-card { min-height: 205px; padding: 24px; border: 1px solid rgba(15, 23, 42, 0.06); border-radius: var(--m3-shape-large); background: var(--m3-secondary-container); }
-  .card-index { color: var(--gold-on-light); font-size: .72rem; letter-spacing: .1em; }
-  .audience-card h3 { margin: 26px 0 9px; color: var(--landing-ink); font-size: 1.16rem; }
-  .audience-card p { max-width: 310px; margin: 0; color: var(--landing-muted); font-size: .92rem; line-height: 1.6; }
-  .format-band, .values-band { color: #fff; background: radial-gradient(circle at 85% 15%, rgba(58, 82, 122, 0.42) 0%, rgba(30, 49, 78, 0.18) 38%, transparent 68%), linear-gradient(180deg, var(--landing-navy) 0%, var(--landing-blue-end) 100%); }
-  .format-inner { display: grid; gap: 48px; }
+  .audience-card, .value-card { padding: clamp(18px, 2.4vw, 28px); border-radius: var(--m3-shape-large); }
+  .audience-card { background: var(--m3-secondary-container); }
+  .audience-card h3, .value-card h3, .round-card h3 { margin: 0 0 7px; font-size: clamp(1rem, 1.6vw, 1.17rem); line-height: 1.3; }
+  .audience-card p, .value-card p, .round-card p { margin: 0; font-size: .94rem; line-height: 1.6; }
+  .audience-card p, .value-card p { color: var(--landing-muted); }
+  .format-band { padding-top: 0; padding-bottom: 0; }
+  .format-inner { display: grid; gap: clamp(24px, 5vw, 60px); padding: clamp(24px, 5vw, 58px); border-radius: var(--m3-shape-large); color: #fff; background: radial-gradient(ellipse at 92% 10%, #273e63, transparent 70%), var(--landing-navy); }
   .light { color: var(--gold-on-dark); }
-  .format-heading h2, .values-heading h2 { color: #fff; }
-  .format-heading > p, .values-heading > p { max-width: 410px; color: #d5dce8; line-height: 1.7; }
-  .duration { display: inline-block; margin-top: 13px; padding: 8px 11px; border: 1px solid color-mix(in srgb, var(--gold-on-dark) 42%, transparent); color: #fff; font-size: .84rem; }
-  .round-list { border-top: 1px solid #53617c; }
-  .round-card { display: grid; grid-template-columns: 47px 1fr; gap: 16px; padding: 22px 0; border-bottom: 1px solid #53617c; }
+  .format-heading h2 { color: #fff; }
+  .format-heading > p { max-width: 410px; color: var(--m3-on-dark-muted); line-height: 1.7; }
+  .round-list { margin: 0; padding: 0; list-style: none; }
+  .round-card { display: grid; grid-template-columns: 2ch minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid #ffffff24; }
+  .round-card:first-child { padding-top: 0; }
+  .round-card:last-child { padding-bottom: 0; border-bottom: 0; }
   .round-card > span { color: var(--gold-on-dark); font-size: .8rem; }
-  .round-card h3 { margin: 0 0 6px; color: #fff; font-size: 1.15rem; }
-  .round-card p { margin: 0; color: #d5dce8; font-size: .92rem; line-height: 1.6; }
+  .round-card p { color: var(--m3-on-dark-muted); }
   .benefits { display: grid; gap: 38px; padding-top: 86px; background: var(--landing-ivory); }
   .benefits-copy > p { max-width: 465px; color: var(--landing-muted); line-height: 1.7; }
   .benefit-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid #d9e0ea; }
   .benefit-list li { display: flex; align-items: baseline; gap: 17px; padding: 15px 0; border-bottom: 1px solid #d9e0ea; font-size: 1.02rem; }
   .benefit-list li span { color: var(--gold-on-light); font-size: .7rem; }
-  .values-inner { display: grid; gap: 18px; padding-top: 48px; padding-bottom: 52px; }
-  .values-heading { max-width: 600px; }
-  .values-heading > p { max-width: 520px; margin: 10px 0 0; font-size: .98rem; line-height: 1.55; }
-  .values-heading h2 { font-family: var(--font-sans); font-size: clamp(1.9rem, 4.4vw, 3.2rem); font-weight: 600; letter-spacing: -.04em; }
   .values-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
-  .value-card { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-content: start; column-gap: 12px; row-gap: 3px; min-height: 0; padding: 14px 16px; border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.025); }
-  .value-card > span { grid-row: 1 / span 2; padding-top: 2px; color: var(--gold-on-dark); font-size: .72rem; }
-  .value-card h3 { margin: 0 0 3px; color: #fff; font-size: 1rem; }
-  .value-card p { grid-column: 2; margin: 0; color: #d5dce8; font-size: .9rem; line-height: 1.48; }
-  .promise { width: 100%; margin: 0; padding: 14px 16px; border-left: 2px solid var(--gold-on-dark); background: rgba(255,255,255,.055); color: #fff; font-size: .92rem; line-height: 1.55; }
+  .value-card { background: var(--m3-surface-container); }
+  .promise { margin: 22px 0 0; padding: 17px 0 0; border-top: 1px solid var(--landing-border); color: var(--landing-muted); font-size: .91rem; line-height: 1.65; }
   .gallery { padding-bottom: 84px; }
-  .gallery-placeholder { display: grid; justify-items: center; min-height: 240px; padding: 32px 20px; border: 1px solid var(--landing-border); background: linear-gradient(135deg, #fff 0%, var(--landing-ivory) 100%); text-align: center; }
-  .photo-symbol { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; width: 94px; height: 58px; margin-bottom: 18px; border: 1px solid var(--gold-on-light); }
-  .photo-symbol span { width: 13px; height: 13px; border: 1px solid var(--gold-on-light); border-radius: 50%; }
-  .photo-symbol::after { position: absolute; right: 12px; bottom: 9px; left: 12px; height: 1px; background: var(--gold-on-light); content: ""; }
-  .gallery-placeholder p { margin: 0 0 6px; color: var(--landing-ink); font-weight: 650; }
-  .gallery-placeholder small { max-width: 450px; color: var(--landing-muted); line-height: 1.5; }
   .photo-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
   .photo-grid figure { margin: 0; }
   .photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e7ebf1; }
@@ -237,14 +220,14 @@ const structuredData = {
   details[open] summary span { transform: rotate(45deg); }
   details > p { max-width: 620px; margin: -4px 0 18px; color: var(--landing-muted); line-height: 1.65; }
   .closing-cta { padding: clamp(38px, 7vw, 76px) max(22px, calc((100% - 1120px)/2)); background: var(--m3-surface); }
-  .closing-panel { display: grid; align-items: center; gap: clamp(24px, 5vw, 68px); padding: clamp(24px, 5vw, 60px); border-radius: 26px 26px 26px 8px; background: radial-gradient(ellipse at 87% 14%, #273e63, transparent 70%), var(--landing-navy); color: #f7f5ef; }
+  .closing-panel { display: grid; align-items: center; gap: clamp(24px, 5vw, 68px); padding: clamp(24px, 5vw, 60px); border-radius: var(--m3-shape-large); background: radial-gradient(ellipse at 87% 14%, #273e63, transparent 70%), var(--landing-navy); color: #f7f5ef; }
   .closing-cta h2 { color: inherit; font-size: clamp(2rem, 4vw, 3.35rem); text-wrap: balance; }
   .closing-message p, .meeting-action p { margin: 12px 0 0; color: var(--m3-on-dark-muted); line-height: 1.65; }
   .meeting-action { border-top: 1px solid #ffffff30; padding-top: 20px; }
   .meeting-action .section-label { color: var(--m3-primary); }
-  .button-light { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 16px; padding: 10px 20px; border-radius: 12px; font-weight: 650; color: var(--m3-on-primary); background: linear-gradient(155deg, #f8dfa7, #e1b866 56%, #c99445); box-shadow: inset 0 1px 0 #fff8, 0 8px 20px #0005; text-decoration: none; }
+  .button-light { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 16px; padding: 10px 20px; border-radius: var(--m3-shape-control); font-weight: 650; color: var(--m3-on-primary); background: linear-gradient(155deg, #f8dfa7, #e1b866 56%, #c99445); box-shadow: inset 0 1px 0 #fff8, 0 8px 20px #0005; text-decoration: none; }
   .button-light:hover { filter: brightness(1.09); }
-  .privacy-link, .cta-telegram, .cta-phone { display: block; width: fit-content; margin-top: 12px; color: var(--m3-on-dark-muted); font-size: .87rem; text-underline-offset: 3px; }
+  .cta-telegram, .cta-phone { display: block; width: fit-content; margin-top: 12px; color: var(--m3-on-dark-muted); font-size: .87rem; text-underline-offset: 3px; }
   @media (min-width: 800px) { .closing-panel { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .meeting-action { border-top: 0; border-left: 1px solid #ffffff30; padding: 8px 0 8px 24px; } }
   .footer { display: grid; gap: 20px; padding: 36px max(22px, calc((100% - 1120px)/2)) 28px; color: #d7deeb; background: linear-gradient(180deg, var(--landing-navy) 0%, var(--landing-blue-end) 100%); }
   .footer-inner { display: grid; gap: 24px; }
@@ -259,8 +242,8 @@ const structuredData = {
   .footer-links { display: flex; flex-wrap: wrap; gap: 10px 20px; color: #c0cada; font-size: .78rem; }
   .footer-links a { color: #c0cada; }
   @media (min-width: 900px) { .footer-inner { grid-template-columns: 1.2fr .8fr 1fr; align-items: start; gap: 44px; } .footer-links { justify-content: flex-end; text-align: right; } }
-  @media (max-width: 719px) { .audience-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 12px; min-height: 0; padding: 18px; } .card-index { grid-column: 1; grid-row: 1; padding-top: 3px; } .audience-card h3 { grid-column: 2; margin: 0 0 8px; font-size: 1.08rem; } .audience-card p { grid-column: 2; max-width: none; } .round-card { grid-template-columns: auto minmax(0, 1fr); gap: 14px; } .round-card > span { padding-top: 2px; } .benefit-list { border-color: rgba(13, 33, 59, 0.12); } .benefit-list li { gap: 12px; padding: 12px 0; border-color: rgba(13, 33, 59, 0.12); font-size: 1rem; } .benefit-list li span { flex: 0 0 2ch; font-variant-numeric: tabular-nums; } }
-  @media (min-width: 720px) { .intro-grid, .section-heading, .faq { grid-template-columns: 1fr 1fr; gap: 54px; } .audience-grid, .values-grid, .testimonial-grid, .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .benefits { grid-template-columns: .9fr 1.1fr; align-items: start; gap: 80px; } .format-inner { grid-template-columns: .8fr 1.2fr; gap: 80px; } }
+  @media (max-width: 719px) { .benefit-list li { gap: 12px; padding: 12px 0; } .benefit-list li span { flex: 0 0 2ch; font-variant-numeric: tabular-nums; } }
+  @media (min-width: 720px) { .intro-grid, .section-heading, .faq { grid-template-columns: 1fr 1fr; gap: 54px; } .audience-grid, .values-grid, .testimonial-grid, .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .benefits { grid-template-columns: .9fr 1.1fr; align-items: start; gap: 80px; } .format-inner { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); } }
   @media (min-width: 1000px) { .audience-grid { grid-template-columns: repeat(4, 1fr); } .values-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 760px) { .section[id], .closing-cta[id] { scroll-margin-top: 76px; } .section, .closing-cta, .footer { padding-right: 18px; padding-left: 18px; } }
   @media (max-width: 600px) { .cta-telegram, .cta-phone { margin-left: 0; } .faq { gap: 18px; } .footer { padding-bottom: 96px; } }
