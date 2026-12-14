@@ -326,6 +326,23 @@ const structuredData = {
   @media (min-width: 720px) { .intro-grid, .section-heading, .faq { grid-template-columns: 1fr 1fr; gap: 54px; } .audience-grid, .values-grid, .testimonial-grid, .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .benefits { grid-template-columns: .9fr 1.1fr; align-items: start; gap: 80px; } .format-inner { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); } }
   @media (min-width: 1000px) { .audience-grid { grid-template-columns: repeat(4, 1fr); } .values-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 760px) { .section[id], .closing-cta[id] { scroll-margin-top: 76px; } .section, .closing-cta, .footer { padding-right: 18px; padding-left: 18px; } }
-  @media (max-width: 600px) { .cta-telegram, .cta-phone { margin-left: 0; } .faq { gap: 18px; } .footer { padding-bottom: 96px; } }
+  @media (max-width: 719px) {
+    .footer { padding-top: 28px; padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+    .footer-inner { gap: 20px; }
+    .footer-about { justify-items: center; gap: 6px; text-align: center; }
+    .footer-brand { justify-items: center; }
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 18px;
+      padding-top: 14px;
+      border-top: 1px solid #ffffff26;
+    }
+    .footer-nav a { display: inline-flex; align-items: center; min-height: 36px; }
+    .footer-links { justify-content: center; }
+    .footer-links:empty { display: none; }
+  }
+  @media (max-width: 600px) { .cta-telegram, .cta-phone { margin-left: 0; } .faq { gap: 18px; } }
   @media (max-width: 380px) { .section, .closing-cta, .footer { padding-right: 16px; padding-left: 16px; } }
 </style>
