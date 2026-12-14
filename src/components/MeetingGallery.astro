@@ -1,0 +1,100 @@
+---
+interface Props {
+  images: { src: string; alt: string }[];
+}
+
+const { images } = Astro.props;
+---
+
+<div class="meeting-carousel">
+  <ul id="meeting-photos" class="photo-track" aria-label="Фотографии встреч" tabindex="0">
+    {images.map((image) => (
+      <li>
+        <img src={image.src} alt={image.alt} width="1000" height="1333" loading="lazy" decoding="async" />
+      </li>
+    ))}
+  </ul>
+  {images.length > 1 && <>
+    <button class="photo-edge previous" type="button" aria-controls="meeting-photos" aria-label="Предыдущий кадр" data-step="-1" hidden><span aria-hidden="true"></span></button>
+    <button class="photo-edge next" type="button" aria-controls="meeting-photos" aria-label="Следующий кадр" data-step="1" hidden><span aria-hidden="true"></span></button>
+  </>}
+</div>
+
+<script>
+  const carousel = document.querySelector(".meeting-carousel");
+  const track = carousel?.querySelector<HTMLElement>(".photo-track");
+  const previous = carousel?.querySelector<HTMLButtonElement>(".previous");
+  const next = carousel?.querySelector<HTMLButtonElement>(".next");
+  if (track && previous && next) {
+    const updateControls = () => {
+      previous.hidden = track.scrollLeft <= 1;
+      next.hidden = track.scrollWidth - track.clientWidth - track.scrollLeft <= 1;
+      if ((previous.hidden && document.activeElement === previous) || (next.hidden && document.activeElement === next)) {
+        track.focus({ preventScroll: true });
+      }
+    };
+
+    [previous, next].forEach((button) => button.addEventListener("click", () => {
+      const first = track.children[0];
+      const second = track.children[1];
+      if (!first || !second) return;
+      const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      track.scrollBy({
+        left: step * Number(button.dataset.step),
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }));
+    track.addEventListener("scroll", updateControls, { passive: true });
+    new ResizeObserver(updateControls).observe(track);
+    updateControls();
+  }
+</script>
+
+<style>
+  .meeting-carousel { position: relative; border-radius: var(--m3-shape-large); }
+  .photo-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 440px);
+    gap: clamp(12px, 2vw, 22px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .photo-track::-webkit-scrollbar { display: none; }
+  .photo-track li { min-width: 0; scroll-snap-align: start; }
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 70%;
+    border-radius: var(--m3-shape-large);
+    background: var(--m3-surface);
+  }
+  .photo-edge {
+    position: absolute;
+    inset-block: 0;
+    display: grid;
+    place-items: center;
+    width: clamp(44px, 8vw, 72px);
+    padding: 0;
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+  }
+  .photo-edge[hidden] { display: none; }
+  .previous { left: 0; border-radius: var(--m3-shape-large) 0 0 var(--m3-shape-large); background: linear-gradient(90deg, #09162bb8, #09162b00); }
+  .next { right: 0; border-radius: 0 var(--m3-shape-large) var(--m3-shape-large) 0; background: linear-gradient(270deg, #09162bb8, #09162b00); }
+  .photo-edge span { width: 10px; height: 10px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; filter: drop-shadow(0 1px 2px #09162b); }
+  .previous span { rotate: -135deg; }
+  .next span { rotate: 45deg; }
+  .photo-edge:focus-visible, .photo-track:focus-visible { outline: 2px solid var(--gold-on-light); outline-offset: 3px; }
+  @media (min-width: 760px) {
+    .photo-track { grid-auto-columns: calc((100% - clamp(12px, 2vw, 22px)) / 2.45); }
+  }
+</style>

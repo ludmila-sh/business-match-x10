@@ -48,6 +48,9 @@ Risk: medium. Most work is configuration, but the form provider, privacy/legal s
 
 ## Stage 3 — Add approved photos, videos and reviews
 
+- [ ] After launch, collect one verified collaboration story: what the participant brought, whom they met, what they did together, and what can be verified. Obtain approval for the final copy, attribution and any assets.
+- [ ] Present the first story as a featured participant quote with a concrete result. Add a short video testimonial alongside it if a consent-cleared recording and captions are available. Start with one story and expand when more are approved. Keep these additions optional for the first release.
+
 - [ ] Collect written permissions that cover the intended use and publication channels. Give people a practical way to opt out of photography/video at meetings; do not make public-image consent a condition for submitting an application.
 - [ ] Select real meeting photos and team recordings. Start with two short team videos; each person can explain their role and what the club has given them, once the team agrees the prompts and review process.
 - [ ] Store optimized public copies in `public/media/`, reference them through `gallery.images` and `videoShowcase.slots` in `src/content/site.json`, and keep original/private files outside the public repository. Add WebVTT captions for video and meaningful alternative text for photos.

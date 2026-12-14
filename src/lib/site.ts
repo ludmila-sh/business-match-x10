@@ -64,7 +64,6 @@ const siteSchema = z.object({
     benefits: z.object({ label: text, title: text, description: text }),
     values: z.object({ label: text, title: text, description: text }),
     testimonials: z.object({ label: text, title: text, description: text }),
-    gallery: z.object({ label: text, emptyTitle: text, emptyDescription: text }),
     faq: z.object({ label: text, title: text, contactPrompt: text, emptyContactPrompt: text }),
     meeting: z.object({ label: text, description: text, applicationPrompt: text, heroApplyLabel: text, heroMeetingFormat: text, applyLabel: text, pendingLabel: text }),
   }),
@@ -72,10 +71,14 @@ const siteSchema = z.object({
   values: textItems,
   disclaimer: text,
   faq: z.array(z.object({ question: text, answer: text })),
+  results: z.object({
+    title: text,
+    confirmed: z.boolean(),
+    metrics: z.array(z.object({ value: text, label: text })),
+  }),
   gallery: z.object({
     title: text,
-    description: text,
-    images: z.array(z.object({ src: localImage.refine((value) => value !== "", "Image path is required"), alt: text, caption: z.string() })),
+    images: z.array(z.object({ src: localImage.refine((value) => value !== "", "Image path is required"), alt: text })),
   }),
 });
 

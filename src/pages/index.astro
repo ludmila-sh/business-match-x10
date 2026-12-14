@@ -1,11 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
 import LandingHero from "../components/LandingHero.astro";
+import MeetingGallery from "../components/MeetingGallery.astro";
 import { formatMeetingDate, hasAnnouncedMeeting, hasApplicationFlow, site } from "../lib/site";
 
 const applicationReady = hasApplicationFlow();
 const meetingAnnounced = hasAnnouncedMeeting();
 const meetingDate = site.nextMeeting.date ? formatMeetingDate(site.nextMeeting.date) : null;
+const showResults = site.results.metrics.length > 0 && (site.results.confirmed || import.meta.env.DEV);
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -117,13 +119,17 @@ const structuredData = {
     </section>
 
     {site.gallery.images.length > 0 && <section class="section gallery" id="gallery">
-      <div class="section-heading">
-        <div><div class="section-label">{site.sections.gallery.label}</div><h2>{site.gallery.title}</h2></div>
-        <p>{site.gallery.description}</p>
-      </div>
-      <div class="photo-grid">
-        {site.gallery.images.map((image) => <figure><img src={image.src} alt={image.alt} loading="lazy" /><figcaption>{image.caption}</figcaption></figure>)}
-      </div>
+      <h2 class="gallery-title">{site.gallery.title}</h2>
+      <MeetingGallery images={site.gallery.images} />
+    </section>}
+
+    {showResults && <section class="section season-results" id="results" aria-labelledby="results-title">
+      <h2 class="results-heading" id="results-title">{site.results.title}</h2>
+      <dl class="results-grid">
+        {site.results.metrics.map((metric) => (
+          <div class="result-metric"><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
+        ))}
+      </dl>
     </section>}
 
     <section class="section faq" id="faq">
@@ -264,10 +270,12 @@ const structuredData = {
   .values-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
   .promise { margin: 22px 0 0; padding: 17px 0 0; border-top: 1px solid var(--landing-border); color: var(--landing-muted); font-size: .91rem; line-height: 1.65; }
   .gallery { padding-bottom: 84px; }
-  .photo-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  .photo-grid figure { margin: 0; }
-  .photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e7ebf1; }
-  .photo-grid figcaption { margin-top: 8px; color: var(--landing-muted); font-size: .85rem; }
+  .gallery-title { margin-bottom: clamp(20px, 3vw, 32px); }
+  .results-heading { margin-bottom: 24px; }
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin: 0; }
+  .result-metric { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: clamp(20px, 3vw, 36px); border-radius: var(--m3-shape-large); background: radial-gradient(ellipse at 98% 0%, #233858, transparent 75%), var(--landing-navy); color: #fff; }
+  .result-metric dd { margin: 0; color: var(--m3-primary); font-size: clamp(2.8rem, 6vw, 4.25rem); font-weight: 580; line-height: 1; }
+  .result-metric dt { color: var(--m3-on-dark-muted); }
   .faq { display: grid; gap: 34px; padding-top: 84px; padding-bottom: clamp(32px, 5vw, 56px); }
   .faq-heading > p { max-width: 400px; color: var(--landing-muted); font-size: .9rem; line-height: 1.6; }
   .faq-list { border-top: 1px solid #d9e0ea; }
@@ -308,7 +316,7 @@ const structuredData = {
   .footer-brand span { color: #bac5d8; font-size: .77rem; font-weight: 400; }
   .footer-about > p { margin: 0; color: var(--gold-on-dark); font-size: .88rem; }
   .footer-about > small { color: #aab7cb; font-size: .74rem; }
-  .footer-nav { display: grid; align-content: start; gap: 10px; }
+  .footer-nav { display: grid; align-content: start; justify-items: center; gap: 10px; text-align: center; }
   .footer-nav a { color: #d7deeb; font-size: .82rem; text-decoration: none; }
   .footer-nav a:hover, .footer-links a:hover { color: var(--gold-on-dark); }
   .footer-links { display: flex; flex-wrap: wrap; gap: 10px 20px; color: #c0cada; font-size: .78rem; }
