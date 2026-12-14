@@ -30,6 +30,10 @@ Risk: low for static copy and layout changes; medium for publication because the
 
 ## Stage 2 — Public MVP launch (before publishing)
 
+- [ ] Complete the six-section draft in `src/pages/privacy.astro` with the actual operator details, contact for privacy requests, data fields and purpose, legal basis, retention and deletion process, service providers, countries of storage/access and effective date. Verify the host's logs and cookie settings. Resolve all bracketed fields and remove the draft notice after approval.
+- [ ] Verify the actual external form from a visitor's point of view. Confirm where responses go, that responses are private, and that the organizer receives a test submission. Show the privacy information before submission and verify how the chosen legal basis is recorded, including the consent version if used.
+- [ ] Confirm permission to publish both leadership photos. Hide any empty media blocks before public launch. Publish only verified claims and working links.
+- [ ] On staging, check desktop and mobile layouts, keyboard navigation, reduced motion, and the states with and without a meeting/application link. Verify HTTPS, response headers, deploy rollback, and final indexing settings. Run the production build and dependency audit before release.
 - [ ] Confirm the next meeting's date, time, venue and current application form URL. Put only verified values in `src/content/site.json`.
 - [ ] Confirm which team contact, if any, should be public. Do not publish a personal phone number without permission.
 - [ ] Identify the personal-data operator. Have the privacy notice and form consent reviewed by a Belarusian lawyer. Keep application-data consent separate from permission to publish photos/videos; never treat a button click as either consent.

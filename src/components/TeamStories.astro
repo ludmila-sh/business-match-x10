@@ -1,0 +1,82 @@
+---
+import { site } from "../lib/site";
+
+const { title, description, slots } = site.videoShowcase;
+const stories = slots.filter((slot) => slot.photo || slot.src);
+---
+
+{stories.length > 0 && (
+  <section class="team-stories" id="people" aria-labelledby="team-title">
+    <div class="team-heading">
+      <h2 id="team-title">{title}</h2>
+      <p class="team-description">{description}</p>
+    </div>
+    <div class="story-picker">
+      {stories.length > 1 && <div class="story-options" role="group" aria-label="Выбрать карточку">
+        {stories.map((story, index) => (
+          <label>
+            <input type="radio" name="club-story" aria-label={story.person || story.title} checked={index === 0} />
+            <span aria-hidden="true"></span>
+          </label>
+        ))}
+      </div>}
+      <div class="story-panels">
+        {stories.map((story) => (
+          <figure class:list={["story-card", { "story-video": story.src }]}>
+            {story.src ? (
+              <video controls preload="none" poster={story.poster || story.photo || undefined} aria-label={story.person || story.title}>
+                <source src={story.src} />
+                {story.captions && <track kind="captions" src={story.captions} srclang="ru" label="Русские субтитры" default />}
+              </video>
+            ) : <img src={story.photo} alt="" width="1120" height="1400" decoding="async" />}
+            <figcaption>
+              <strong>{story.person || story.title}</strong>
+              {story.role && <span>{story.role}</span>}
+              {story.caption && <span>{story.caption}</span>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  document.querySelector(".story-picker")?.addEventListener("change", (event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    document.querySelectorAll<HTMLVideoElement>(".story-picker video").forEach((video) => video.pause());
+  });
+</script>
+
+<style>
+  .team-stories { width: min(86%, 310px); justify-self: center; scroll-margin-top: 100px; }
+  .team-heading { margin: 0 0 14px; }
+  h2 { display: flex; gap: 9px; align-items: center; margin: 0; font-size: .76rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+  h2::before { content: ""; width: 18px; height: 1px; background: #d3a962; }
+  .team-description { margin: 5px 0 0; color: var(--m3-on-dark-muted); font-size: .8rem; line-height: 1.5; }
+  .story-picker { display: flex; flex-direction: column-reverse; gap: 12px; }
+  .story-panels { position: relative; display: grid; isolation: isolate; }
+  .story-card { grid-area: 1 / 1; position: relative; margin: 0; overflow: hidden; border: 1px solid #e8c38960; border-radius: 22px 22px 22px 7px; background: #101b2c; box-shadow: 0 18px 48px #02071188; transform-origin: 50% 70%; }
+  .story-picker:has(.story-options) .story-card { z-index: -1; transform: translateX(14%) rotate(9deg) scale(.9); filter: brightness(.54) saturate(.72); transition: transform .42s cubic-bezier(.22,1,.36,1), filter .3s ease; pointer-events: none; }
+  .story-picker:has(.story-options) .story-video { visibility: hidden; }
+  .story-picker:has(label:first-child input:checked) .story-card:first-child,
+  .story-picker:has(label:last-child input:checked) .story-card:last-child { z-index: 1; visibility: visible; transform: none; filter: none; pointer-events: auto; }
+  .story-picker:has(label:last-child input:checked) .story-card:first-child { transform: translateX(-14%) rotate(-9deg) scale(.9); }
+  .story-card img, .story-card video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center top; }
+  .story-card video { object-fit: contain; }
+  figcaption { position: absolute; inset: auto 0 0; display: grid; gap: 3px; padding: 48px 19px 16px; color: #fff; background: linear-gradient(transparent, #07111fed 86%); }
+  figcaption::before { content: ""; width: 20px; height: 2px; margin-bottom: 5px; background: #d3a962; }
+  .story-video figcaption { position: static; padding: 12px 18px; background: #101b2c; }
+  figcaption strong { font-size: 1.18rem; font-weight: 600; letter-spacing: -.025em; }
+  .story-picker:has(label:first-child input:checked) .story-card:last-child figcaption,
+  .story-picker:has(label:last-child input:checked) .story-card:first-child figcaption { visibility: hidden; }
+  figcaption span { font-size: .85rem; color: var(--m3-on-dark-muted); }
+  .story-options { display: flex; justify-content: center; }
+  label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--m3-shape-full); cursor: pointer; }
+  input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  label span { width: 9px; height: 9px; border-radius: var(--m3-shape-full); background: var(--m3-on-dark-muted); }
+  input:checked + span { width: 24px; background: var(--m3-primary); }
+  label:hover { background: var(--m3-dark-selected); }
+  label:has(input:focus-visible) { outline: 2px solid var(--m3-primary); outline-offset: -2px; }
+  @media (prefers-reduced-motion: reduce) { .story-picker:has(.story-options) .story-card { transition: none; } }
+</style>

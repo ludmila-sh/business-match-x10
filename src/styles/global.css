@@ -1,4 +1,14 @@
 :root {
+  --m3-surface: #faf8f3;
+  --m3-surface-container: #eeeae2;
+  --m3-secondary-container: #e8edf7;
+  --m3-dark-container: #203653;
+  --m3-dark-selected: #3a526f;
+  --m3-on-dark-muted: #d3dded;
+  --m3-primary: #eed08a;
+  --m3-on-primary: #302006;
+  --m3-shape-large: 28px;
+  --m3-shape-full: 999px;
   --navy-900: #0b1a3c;
   --navy-800: #12285a;
   --navy-600: #1d3f8f;
