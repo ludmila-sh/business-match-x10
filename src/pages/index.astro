@@ -68,8 +68,9 @@ const structuredData = {
 
 
     <section class="section audience" id="for-whom">
-      <div class="section-heading">
-        <div><div class="section-label">{site.sections.audience.label}</div><h2>{site.sections.audience.title}</h2></div>
+      <div class="section-label">{site.sections.audience.label}</div>
+      <div class="section-heading audience-heading">
+        <h2>{site.sections.audience.title}</h2>
         <p class="audience-lead">{site.sections.audience.description}</p>
       </div>
       <div class="audience-grid">
@@ -127,7 +128,7 @@ const structuredData = {
 
     <section class="section faq" id="faq">
       <div class="faq-heading"><div class="section-label">{site.sections.faq.label}</div><h2>{site.sections.faq.title}</h2><p>{site.contacts.telegramUrl || site.contacts.phone ? site.sections.faq.contactPrompt : site.sections.faq.emptyContactPrompt}</p></div>
-      <div class="faq-list">{site.faq.map((item) => <details><summary>{item.question}<span aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div>
+      <div class="faq-list">{site.faq.map((item) => <details><summary>{item.question}<span class="faq-icon" aria-hidden="true"></span></summary><p>{item.answer}</p></details>)}</div>
     </section>
 
     <section class="closing-cta" id="next-meeting">
@@ -190,6 +191,7 @@ const structuredData = {
   .section-heading { display: grid; gap: 20px; align-items: end; margin-bottom: 34px; }
   .section-heading h2 { max-width: 670px; }
   .section-heading > p { max-width: 430px; margin: 0; color: var(--landing-muted); line-height: 1.7; }
+  .audience-heading { align-items: start; }
   .section-heading > .audience-lead {
     max-width: 37ch;
     padding-left: 18px;
@@ -272,8 +274,22 @@ const structuredData = {
   details { border-bottom: 1px solid #d9e0ea; }
   summary { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; color: var(--landing-ink); font-weight: 600; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  summary span { color: var(--gold-on-light); font-size: 1.2rem; transition: transform .15s ease; }
-  details[open] summary span { transform: rotate(45deg); }
+  .faq-icon { position: relative; flex: 0 0 20px; width: 20px; height: 20px; margin-top: 2px; color: var(--gold-on-light); }
+  .faq-icon::before, .faq-icon::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    translate: -50% -50%;
+    rotate: var(--faq-angle, 0deg);
+    transition: rotate .15s ease;
+  }
+  .faq-icon::after { rotate: calc(var(--faq-angle, 0deg) + 90deg); }
+  details[open] .faq-icon { --faq-angle: 45deg; }
+  @media (prefers-reduced-motion: reduce) { .faq-icon::before, .faq-icon::after { transition: none; } }
   details > p { max-width: 620px; margin: -4px 0 18px; color: var(--landing-muted); line-height: 1.65; }
   .closing-cta { padding: 0 max(22px, calc((100% - 1120px)/2)) clamp(38px, 7vw, 76px); }
   .closing-panel { display: grid; align-items: center; gap: clamp(24px, 5vw, 68px); padding: clamp(24px, 5vw, 60px); border-radius: var(--m3-shape-large); background: radial-gradient(ellipse at 87% 14%, #273e63, transparent 70%), var(--landing-navy); color: #f7f5ef; }

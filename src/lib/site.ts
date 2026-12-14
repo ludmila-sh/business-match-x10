@@ -20,6 +20,7 @@ const siteSchema = z.object({
   tagline: text,
   motto: text,
   mainQuestion: text,
+  heroQuestionContext: text,
   metaTitle: text,
   metaDescription: text,
   summary: text,
@@ -41,7 +42,6 @@ const siteSchema = z.object({
   methodology: z.array(z.object({ number: text, title: text, text: text })).length(4),
   videoShowcase: z.object({
     title: text,
-    description: text,
     emptyStatus: text,
     permissionNote: text,
     slots: z.array(z.object({
@@ -66,7 +66,7 @@ const siteSchema = z.object({
     testimonials: z.object({ label: text, title: text, description: text }),
     gallery: z.object({ label: text, emptyTitle: text, emptyDescription: text }),
     faq: z.object({ label: text, title: text, contactPrompt: text, emptyContactPrompt: text }),
-    meeting: z.object({ label: text, description: text, applicationPrompt: text, heroApplyLabel: text, applyLabel: text, pendingLabel: text }),
+    meeting: z.object({ label: text, description: text, applicationPrompt: text, heroApplyLabel: text, heroMeetingFormat: text, applyLabel: text, pendingLabel: text }),
   }),
   benefits: z.array(text),
   values: textItems,
