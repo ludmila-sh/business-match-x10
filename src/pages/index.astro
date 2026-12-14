@@ -70,7 +70,7 @@ const structuredData = {
     <section class="section audience" id="for-whom">
       <div class="section-heading">
         <div><div class="section-label">{site.sections.audience.label}</div><h2>{site.sections.audience.title}</h2></div>
-        <p>{site.sections.audience.description}</p>
+        <p class="audience-lead">{site.sections.audience.description}</p>
       </div>
       <div class="audience-grid">
         {site.audiences.map((item) => <article class="audience-card"><h3>{item.title}</h3><p>{item.text}</p></article>)}
@@ -83,9 +83,18 @@ const structuredData = {
           <div class="section-label light">{site.sections.methodology.label}</div>
           <h2>{site.sections.methodology.title}</h2>
           <p>{site.sections.methodology.description}</p>
+          <div class="format-figure" aria-hidden="true">
+            <strong>{site.methodology.length}</strong>
+            <span>шага встречи</span>
+          </div>
         </div>
         <ol class="round-list">
-          {site.methodology.map((item) => <li class="round-card"><span aria-hidden="true">{item.number}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}
+          {site.methodology.map((item, index) => (
+            <li class="round-card">
+              <span class="round-number" aria-hidden="true">{index + 1}</span>
+              <div><h3>{item.title}</h3><p>{item.text}</p></div>
+            </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -166,7 +175,8 @@ const structuredData = {
   .section { width: 100%; margin: 0; padding: clamp(70px, 9vw, 112px) max(22px, calc((100% - 1120px)/2)); background: transparent; }
   .section-label { margin-bottom: 12px; color: var(--gold-on-light); font-size: .73rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
   h2 { margin: 0; color: var(--landing-ink); font-family: var(--font-sans); font-size: clamp(1.95rem, 4.1vw, 3.25rem); font-weight: 620; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
-  .intro, .gallery, .testimonials { background: #fff; }
+  /* Group related sections on the same surface. Navy panels are accents within a white band. */
+  .audience, .format-band, .benefits, .gallery, .testimonials, .faq, .closing-cta { background: #fff; }
   .intro { padding-top: 94px; padding-bottom: 96px; }
   .intro-grid { display: grid; gap: 28px; }
   .intro-grid h2 { max-width: 570px; }
@@ -176,10 +186,17 @@ const structuredData = {
   .testimonial-grid blockquote > p { margin: 0 0 18px; color: var(--landing-ink); line-height: 1.65; }
   .testimonial-grid footer { color: var(--landing-ink); font-weight: 650; }
   .testimonial-grid footer span { display: block; color: var(--landing-muted); font-size: .84rem; font-weight: 400; }
-  .audience { padding-bottom: clamp(28px, 5vw, 62px); }
+  .audience { padding-bottom: clamp(32px, 5vw, 56px); }
   .section-heading { display: grid; gap: 20px; align-items: end; margin-bottom: 34px; }
   .section-heading h2 { max-width: 670px; }
   .section-heading > p { max-width: 430px; margin: 0; color: var(--landing-muted); line-height: 1.7; }
+  .section-heading > .audience-lead {
+    max-width: 37ch;
+    padding-left: 18px;
+    border-left: 2px solid #d5b776;
+    color: var(--landing-ink);
+    font: italic clamp(1.17rem, 2.3vw, 1.5rem)/1.45 Georgia, "Times New Roman", serif;
+  }
   .audience-grid { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 12px; }
   .audience-card, .value-card {
     padding: clamp(18px, 2.4vw, 28px);
@@ -191,18 +208,53 @@ const structuredData = {
   .audience-card h3, .value-card h3, .round-card h3 { margin: 0 0 7px; font-size: clamp(1rem, 1.6vw, 1.17rem); line-height: 1.3; }
   .audience-card p, .value-card p, .round-card p { margin: 0; font-size: .94rem; line-height: 1.6; }
   .audience-card p, .value-card p { color: var(--landing-muted); }
-  .format-band { padding-top: 0; padding-bottom: 0; }
+  .format-band { padding-top: clamp(24px, 4vw, 50px); padding-bottom: clamp(24px, 4vw, 50px); }
   .format-inner { display: grid; gap: clamp(24px, 5vw, 60px); padding: clamp(24px, 5vw, 58px); border-radius: var(--m3-shape-large); color: #fff; background: radial-gradient(ellipse at 92% 10%, #273e63, transparent 70%), var(--landing-navy); }
   .light { color: var(--gold-on-dark); }
   .format-heading h2 { color: #fff; }
   .format-heading > p { max-width: 410px; color: var(--m3-on-dark-muted); line-height: 1.7; }
+  .format-figure {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 8px 2px 9px;
+    border-bottom: 2px solid #e9c47b85;
+  }
+  .format-figure strong {
+    color: var(--m3-primary);
+    font-size: clamp(2.9rem, 5vw, 4rem);
+    font-weight: 580;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .format-figure span { color: var(--m3-on-dark-muted); font-size: .87rem; }
   .round-list { margin: 0; padding: 0; list-style: none; }
-  .round-card { display: grid; grid-template-columns: 2ch minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid #ffffff24; }
-  .round-card:first-child { padding-top: 0; }
-  .round-card:last-child { padding-bottom: 0; border-bottom: 0; }
-  .round-card > span { color: var(--gold-on-dark); font-size: .8rem; }
+  .round-card { position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: clamp(12px, 2vw, 22px); padding-bottom: 24px; }
+  .round-card:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset: 42px auto 0 20px;
+    width: 2px;
+    background: #c8a5628a;
+  }
+  .round-card:last-child { padding-bottom: 0; }
+  .round-number {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 2px solid #d5ad63bd;
+    border-radius: 50%;
+    background: #e9c47b24;
+    color: var(--m3-primary);
+    font-size: .98rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .round-card h3 { margin-top: 4px; }
   .round-card p { color: var(--m3-on-dark-muted); }
-  .benefits { display: grid; gap: 38px; padding-top: 86px; background: var(--landing-ivory); }
+  .benefits { display: grid; gap: 38px; padding-top: clamp(38px, 6vw, 76px); }
   .benefits-copy > p { max-width: 465px; color: var(--landing-muted); line-height: 1.7; }
   .benefit-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid #d9e0ea; }
   .benefit-list li { display: flex; align-items: baseline; gap: 17px; padding: 15px 0; border-bottom: 1px solid #d9e0ea; font-size: 1.02rem; }
@@ -214,7 +266,7 @@ const structuredData = {
   .photo-grid figure { margin: 0; }
   .photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e7ebf1; }
   .photo-grid figcaption { margin-top: 8px; color: var(--landing-muted); font-size: .85rem; }
-  .faq { display: grid; gap: 34px; padding-top: 84px; background: var(--landing-ivory); }
+  .faq { display: grid; gap: 34px; padding-top: 84px; padding-bottom: clamp(32px, 5vw, 56px); }
   .faq-heading > p { max-width: 400px; color: var(--landing-muted); font-size: .9rem; line-height: 1.6; }
   .faq-list { border-top: 1px solid #d9e0ea; }
   details { border-bottom: 1px solid #d9e0ea; }
@@ -223,7 +275,7 @@ const structuredData = {
   summary span { color: var(--gold-on-light); font-size: 1.2rem; transition: transform .15s ease; }
   details[open] summary span { transform: rotate(45deg); }
   details > p { max-width: 620px; margin: -4px 0 18px; color: var(--landing-muted); line-height: 1.65; }
-  .closing-cta { padding: clamp(38px, 7vw, 76px) max(22px, calc((100% - 1120px)/2)); background: var(--m3-surface); }
+  .closing-cta { padding: 0 max(22px, calc((100% - 1120px)/2)) clamp(38px, 7vw, 76px); }
   .closing-panel { display: grid; align-items: center; gap: clamp(24px, 5vw, 68px); padding: clamp(24px, 5vw, 60px); border-radius: var(--m3-shape-large); background: radial-gradient(ellipse at 87% 14%, #273e63, transparent 70%), var(--landing-navy); color: #f7f5ef; }
   .closing-cta h2 { color: inherit; font-size: clamp(2rem, 4vw, 3.35rem); text-wrap: balance; }
   .closing-message p, .meeting-action p { margin: 12px 0 0; color: var(--m3-on-dark-muted); line-height: 1.65; }
